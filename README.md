@@ -11,6 +11,11 @@ cesar-maresegura/
 ├── cesar-maresegura.ino   ← código da placa (servidor web, botões, relés)
 ├── secrets.example.h      ← modelo das credenciais do Wi-Fi
 ├── secrets.h              ← suas credenciais (NÃO vai para o git)
+├── coleta-dados/          ← script Python que coleta clima, maré, ondas e acidentes
+│   ├── coleta_dados_praias.py
+│   ├── dados_praias.json          ← saída do script (exemplo já gerado)
+│   ├── dicionario_dados_praias.md ← o que significa cada campo do JSON
+│   └── requirements.txt
 ├── frontend/              ← painel em React + TypeScript (Vite)
 │   └── src/
 │       ├── pages/         ← telas (Home, ...)
@@ -45,6 +50,21 @@ Se o `esp32.local` não funcionar na sua rede, use o IP que aparece no Serial Mo
 ```powershell
 $env:ESP32_URL="http://172.26.64.90"; npm run dev
 ```
+
+## Coletando os dados das praias
+
+O script em `coleta-dados/` consulta o Open-Meteo (tempo, maré e ondas) e a camada pública de incidentes do CEMIT, e regrava `coleta-dados/dados_praias.json` com um registro para cada um dos 8 locais de referência de Boa Viagem e Piedade.
+
+Precisa do [Python 3](https://www.python.org) e de internet:
+
+```powershell
+cd coleta-dados
+pip install -r requirements.txt
+python coleta_dados_praias.py
+```
+
+O significado de cada campo do JSON está em `coleta-dados/dicionario_dados_praias.md`.
+Por enquanto o painel ainda usa os dados de demonstração de `frontend/src/mocks/`; o JSON é a fonte que vai substituí-los.
 
 ## Gravando na placa
 

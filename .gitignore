@@ -9,3 +9,8 @@ frontend/node_modules/
 
 # Gerado pelo "npm run build" do frontend (vai para a placa pelo Upload LittleFS)
 data/
+
+# Coleta de dados (Python)
+__pycache__/
+*.tmp
+.cache*
