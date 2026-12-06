@@ -38,6 +38,10 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    // Permite importar coleta-dados/regiao.json, que fica fora da pasta frontend/
+    fs: {
+      allow: ['..'],
+    },
     proxy: {
       '/api': ESP32,
     },

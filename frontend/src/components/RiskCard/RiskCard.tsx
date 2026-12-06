@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { Card, CardHeader } from '../Card/Card'
 import type { NivelRisco } from '../../services/api'
 import type { Conexao } from '../../hooks/useStatus'
+import type { Trecho } from '../../services/trechos'
 import styles from './RiskCard.module.css'
 
 const niveis: { nivel: NivelRisco; classe: string }[] = [
@@ -53,10 +54,12 @@ const orientacoes = [
 type RiskCardProps = {
   risco: NivelRisco | null // null = ainda sem dado confiável da placa
   conexao?: Conexao
+  trecho: Trecho
+  demonstracao?: boolean // true = risco de demonstração (trechos sem dado da placa)
   className?: string
 }
 
-export default function RiskCard({ risco, conexao = 'online', className }: RiskCardProps) {
+export default function RiskCard({ risco, conexao = 'online', trecho, demonstracao = false, className }: RiskCardProps) {
   const v = risco ? visual[risco] : visual[conexao === 'conectando' ? 'conectando' : 'offline']
 
   return (
@@ -82,10 +85,12 @@ export default function RiskCard({ risco, conexao = 'online', className }: RiskC
 
       <div className={styles.note}>
         <b>Antes de entrar:</b> verifique correntes, ondas, visibilidade e orientações dos
-        guarda-vidas. A classificação desta tela é ilustrativa.
+        guarda-vidas. {demonstracao
+          ? 'O risco deste trecho ainda é de demonstração.'
+          : 'Classificação indicativa: siga sempre os guarda-vidas.'}
       </div>
       <div className={styles.guard}>
-        <span className={styles.dot} /> Respeite bandeiras e áreas sinalizadas.
+        <span className={styles.dot} /> {trecho.arrecifes ? 'Com arrecifes' : 'Mar aberto'} · {trecho.status}
       </div>
 
       <CardHeader title="ORIENTAÇÕES" sub="SEGURANÇA NA PRAIA" />

@@ -1,7 +1,13 @@
-import { local, relogio } from '../../mocks/painel'
+import { relogio } from '../../mocks/painel'
+import type { Trecho } from '../../services/trechos'
 import styles from './Topbar.module.css'
 
-export default function Topbar() {
+type TopbarProps = {
+  trecho: Trecho // trecho que a tela está mostrando
+  doTotem: boolean // true = é o trecho onde o totem está
+}
+
+export default function Topbar({ trecho, doTotem }: TopbarProps) {
   return (
     <header className={styles.topbar}>
       <div className={styles.brand}>
@@ -13,15 +19,20 @@ export default function Topbar() {
       </div>
 
       <div className={styles.place}>
-        <div className={styles.eyebrow}>Monitoramento costeiro</div>
-        <h2>{local.praia}</h2>
-        <p>{local.cidade} &nbsp;|&nbsp; {local.quiosque}</p>
+        <div className={doTotem ? styles.eyebrow : styles.eyebrowOutro}>
+          {doTotem ? 'Monitoramento costeiro' : 'Vendo outro trecho · HOME volta'}
+        </div>
+        <h2>{trecho.titulo}</h2>
+        <p>
+          {trecho.praia} · {trecho.municipio}
+          {trecho.detalhe && <> &nbsp;|&nbsp; {trecho.detalhe}</>}
+        </p>
       </div>
 
       <div className={styles.topRight}>
         <div className={styles.postBadge}>
-          <small>Número do posto</small>
-          <strong>{local.posto}</strong>
+          <small>Trecho</small>
+          <strong>{String(trecho.indice + 1).padStart(2, '0')}</strong>
         </div>
         <div className={styles.clock}>
           <strong>{relogio.hora}</strong>
