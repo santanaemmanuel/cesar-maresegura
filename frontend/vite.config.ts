@@ -10,6 +10,13 @@ import { join, resolve } from 'node:path'
 //   $env:ESP32_URL="http://172.26.64.90"; npm run dev
 const ESP32 = process.env.ESP32_URL ?? 'http://esp32.local'
 
+// Botões da placa: canal de eventos na porta 81 da mesma placa.
+const ESP32_EVENTOS = (() => {
+  const url = new URL(ESP32)
+  url.port = '81'
+  return url.origin
+})()
+
 // Pasta do sketch que é enviada pelo "Upload LittleFS".
 const DATA_DIR = resolve(import.meta.dirname, '../data')
 
@@ -44,6 +51,7 @@ export default defineConfig({
     },
     proxy: {
       '/api': ESP32,
+      '/eventos': ESP32_EVENTOS,
     },
   },
 })
