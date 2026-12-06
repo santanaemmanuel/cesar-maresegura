@@ -15,4 +15,3 @@ data/
 coleta-dados/dados_praias.json
 __pycache__/
 *.tmp
-.cache*
