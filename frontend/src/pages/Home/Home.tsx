@@ -6,13 +6,21 @@ import SunCard from '../../components/SunCard/SunCard'
 import MoonCard from '../../components/MoonCard/MoonCard'
 import NearbyPosts from '../../components/NearbyPosts/NearbyPosts'
 import { useStatus } from '../../hooks/useStatus'
+import { useNavegacaoTrechos } from '../../hooks/useNavegacaoTrechos'
+import { TRECHOS, INDICE_DO_TOTEM } from '../../services/trechos'
+import { riscoDemonstracao } from '../../mocks/painel'
 import styles from './Home.module.css'
 
 // Tela principal do totem. A página só decide ONDE cada card fica;
 // a aparência de cada card fica dentro do próprio componente.
 export default function Home() {
-  // Risco vem da placa: muda quando alguém aperta o botão SELECT.
+  // Risco do trecho do totem: vem da placa.
   const { risco, conexao } = useStatus()
+  const nav = useNavegacaoTrechos(TRECHOS.length, INDICE_DO_TOTEM)
+
+  // Trecho do totem usa a placa; os outros, o risco de demonstração.
+  const riscoDe = (i: number) =>
+    i === INDICE_DO_TOTEM ? risco : riscoDemonstracao[TRECHOS[i].nome] ?? null
 
   return (
     <TotemLayout>
@@ -22,7 +30,17 @@ export default function Home() {
         <WeatherCard className={styles.weather} />
         <SunCard className={styles.sun} />
         <MoonCard className={styles.moon} />
-        <NearbyPosts className={styles.nearby} />
+        <NearbyPosts
+          trechos={TRECHOS}
+          foco={nav.foco}
+          selecionado={nav.selecionado}
+          indiceTotem={INDICE_DO_TOTEM}
+          riscoDe={riscoDe}
+          onAnterior={nav.anterior}
+          onProximo={nav.proximo}
+          onEscolher={nav.escolher}
+          className={styles.nearby}
+        />
       </main>
     </TotemLayout>
   )

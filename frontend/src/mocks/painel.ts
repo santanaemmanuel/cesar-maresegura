@@ -1,3 +1,5 @@
+import type { NivelRisco } from '../services/api'
+
 // Dados de demonstração do painel.
 // Cada bloco aqui vai ser trocado por dados reais (API da placa ou serviços externos).
 
@@ -47,20 +49,16 @@ export const lua = {
   iluminacao: 78,
 }
 
-export type Posto = { nome: string; distancia: string; posto: string }
-
-// Cada item é um par de postos mostrado lado a lado.
-export const postosProximos: [Posto, Posto][] = [
-  [
-    { nome: 'Quiosque 11', distancia: '1,2 km', posto: 'Posto 06' },
-    { nome: 'Quiosque 13', distancia: '0,8 km', posto: 'Posto 08' },
-  ],
-  [
-    { nome: 'Quiosque 10', distancia: '1,7 km', posto: 'Posto 05' },
-    { nome: 'Quiosque 14', distancia: '1,1 km', posto: 'Posto 09' },
-  ],
-  [
-    { nome: 'Quiosque 09', distancia: '2,1 km', posto: 'Posto 04' },
-    { nome: 'Quiosque 15', distancia: '1,6 km', posto: 'Posto 10' },
-  ],
-]
+// Risco de demonstração dos outros trechos, até a API de risco existir.
+// O trecho do totem NÃO usa este valor: o risco dele vem da placa (/api/status).
+// Valores da proposta de fórmula aplicada aos dados reais de 06/12/2026.
+export const riscoDemonstracao: Record<string, NivelRisco> = {
+  'Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)': 'MODERADO',
+  'Postos 6 a 8 (Padaria Boa Viagem)': 'BAIXO',
+  'Quiosques 25 a 31 (Trecho Central)': 'BAIXO',
+  'Pracinha de Boa Viagem (Quiosques 36-37)': 'BAIXO',
+  'Postos 14 e 15 (Trecho Sul)': 'BAIXO',
+  'Hotel Barramares (Divisa Recife/Jaboatão)': 'ALTO',
+  'Igrejinha de Piedade': 'ALTO',
+  'Sul da Igrejinha (sentido Candeias)': 'MODERADO',
+}
