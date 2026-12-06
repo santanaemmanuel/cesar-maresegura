@@ -63,6 +63,8 @@ pip install -r requirements.txt
 python coleta_dados_praias.py
 ```
 
+Os dados do Open-Meteo são livres para uso não comercial, mas a licença (CC BY 4.0) exige crédito: quando o painel passar a mostrá-los, ele deve exibir o texto do campo `atribuicao` do JSON.
+
 O `dados_praias.json` gerado fica só no seu computador (está no `.gitignore`), para não dar conflito quando várias pessoas rodam o script. Para ver o formato sem rodar nada, abra o `dados_praias.exemplo.json`.
 
 O significado de cada campo do JSON está em `coleta-dados/dicionario_dados_praias.md`.

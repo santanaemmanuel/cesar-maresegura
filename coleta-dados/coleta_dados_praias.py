@@ -33,6 +33,9 @@ ARQUIVO_SAIDA = PASTA / "dados_praias.json"
 
 URL_TEMPO = "https://api.open-meteo.com/v1/forecast"
 URL_MARINHA = "https://marine-api.open-meteo.com/v1/marine"
+# Crédito exigido pela licença do Open-Meteo (CC BY 4.0): mostre junto dos dados.
+ATRIBUICAO = "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)"
+
 URL_INCIDENTES = ("https://services7.arcgis.com/2hg1sXlIgVFco4nc/arcgis/rest/services/"
                   "CEMIT_Incidentes/FeatureServer/0/query")
 
@@ -327,6 +330,7 @@ def atualizar_dados(caminho=ARQUIVO_SAIDA):
             "marinha": marinha["mare"]["current"]["time"],
         },
         "fonte": "Open-Meteo (Forecast API e Marine API)",
+        "atribuicao": ATRIBUICAO,
         "criterio_historico": "Incidentes do CEMIT atribuídos ao local de referência "
                               "mais próximo dentro da mesma praia.",
         "geral": geral,

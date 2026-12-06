@@ -1,13 +1,14 @@
 {
-  "atualizado_em": "2026-12-06T18:23:38-03:00",
+  "atualizado_em": "2026-12-06T18:23:56-03:00",
   "data": "06/12/2026",
-  "hora": "18:23:38",
+  "hora": "18:23:56",
   "fuso_horario": "America/Recife",
   "dados_validos_em": {
     "meteorologia": "2026-12-06T18:15",
     "marinha": "2026-12-06T18:15"
   },
   "fonte": "Open-Meteo (Forecast API e Marine API)",
+  "atribuicao": "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)",
   "criterio_historico": "Incidentes do CEMIT atribuídos ao local de referência mais próximo dentro da mesma praia.",
   "geral": {
     "temperatura": {

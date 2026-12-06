@@ -14,6 +14,7 @@ O que é igual para todos os locais aparece **uma vez só**, no bloco `geral`. E
   "fuso_horario": "...",
   "dados_validos_em": { "meteorologia": "...", "marinha": "..." },
   "fonte": "...",
+  "atribuicao": "...",
   "criterio_historico": "...",
   "geral": {
     "temperatura": { ... },
@@ -39,6 +40,7 @@ O que é igual para todos os locais aparece **uma vez só**, no bloco `geral`. E
 | `dados_validos_em.meteorologia` | texto (ISO 8601) | `2026-11-11T14:30` | Horário a que os dados de tempo se referem. O modelo atualiza a cada 15 minutos, então pode ser um pouco anterior a `atualizado_em`. |
 | `dados_validos_em.marinha` | texto (ISO 8601) | `2026-11-11T14:30` | O mesmo, para os dados de maré e ondas. |
 | `fonte` | texto | `Open-Meteo (Forecast API e Marine API)` | Origem dos dados de clima, maré e ondas. |
+| `atribuicao` | texto | `Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)` | Crédito exigido pela licença do Open-Meteo. **Toda tela que mostrar estes dados deve exibir este texto.** |
 | `criterio_historico` | texto | — | Regra usada para distribuir os incidentes do CEMIT entre os locais (ver seção 5.2). |
 | `geral` | objeto | — | Condições iguais para todos os locais (seção 4). |
 | `locais` | lista | — | Um objeto por local de referência (seção 5). São 8, sempre na mesma ordem, de norte a sul: os 6 da tabela do guia de trechos, mais `Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)` e `Sul da Igrejinha (sentido Candeias)`. |
