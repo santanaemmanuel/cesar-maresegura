@@ -7,6 +7,8 @@
 //     MODERADO = amarela, ALTO = vermelha, BAIXO = apagadas
 // - Risco: virá de uma API. Enquanto ela não existe, dá para simular
 //   digitando BAIXO, MODERADO ou ALTO no Monitor Serial.
+// - Botões: avisam a tela na hora (porta 81, /eventos) para navegar
+//   pelos trechos: ESQUERDA/DIREITA, SELECT e HOME.
 
 #include <WiFi.h>
 #include <WebServer.h>
@@ -122,7 +124,80 @@ void lerBotoes() {
       if (leitura == LOW) {
         Serial.print("Botao apertado: ");
         Serial.println(nomes[i]);
+        enviarBotao(nomes[i]);
       }
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// Botões -> tela (Server-Sent Events na porta 81)
+// ---------------------------------------------------------------
+// A tela abre http://<ip-da-placa>:81/eventos e a conexão fica aberta.
+// A cada botão apertado, a placa escreve uma linha "data: NOME" nela.
+// É HTTP comum: não precisa de nenhuma biblioteca extra.
+WiFiServer servidorEventos(81);
+
+const int MAX_TELAS = 4;  // quantas telas podem receber os botões ao mesmo tempo
+WiFiClient telas[MAX_TELAS];
+
+unsigned long ultimoSinal = 0;
+const unsigned long INTERVALO_SINAL_MS = 15000;  // "ping" para detectar telas que saíram
+
+// Atende uma tela nova que pediu /eventos.
+void aceitarTela() {
+  WiFiClient nova = servidorEventos.accept();
+  if (!nova) return;
+
+  // Espera o pedido do navegador chegar e descarta (não precisamos dele).
+  unsigned long inicio = millis();
+  while (nova.connected() && !nova.available() && millis() - inicio < 500) {
+    delay(1);
+  }
+  while (nova.available()) nova.read();
+
+  nova.print(
+    "HTTP/1.1 200 OK\r\n"
+    "Content-Type: text/event-stream\r\n"
+    "Cache-Control: no-cache\r\n"
+    "Access-Control-Allow-Origin: *\r\n"
+    "Connection: keep-alive\r\n"
+    "\r\n"
+    ": conectado\n\n");
+
+  // Guarda numa vaga livre; se todas estiverem ocupadas, substitui a primeira.
+  for (int i = 0; i < MAX_TELAS; i++) {
+    if (!telas[i].connected()) {
+      telas[i] = nova;
+      Serial.println("Tela conectada aos botoes");
+      return;
+    }
+  }
+  telas[0].stop();
+  telas[0] = nova;
+}
+
+// Envia o nome do botão para todas as telas conectadas.
+void enviarBotao(const char* nome) {
+  for (int i = 0; i < MAX_TELAS; i++) {
+    if (telas[i].connected()) {
+      telas[i].print("data: ");
+      telas[i].print(nome);
+      telas[i].print("\n\n");
+    }
+  }
+}
+
+// De tempos em tempos manda um comentário vazio: se a tela sumiu,
+// a escrita falha e a vaga é liberada.
+void manterTelas() {
+  if (millis() - ultimoSinal < INTERVALO_SINAL_MS) return;
+  ultimoSinal = millis();
+  for (int i = 0; i < MAX_TELAS; i++) {
+    if (telas[i].connected()) {
+      telas[i].print(": ping\n\n");
+    } else {
+      telas[i].stop();
     }
   }
 }
@@ -185,10 +260,13 @@ void setup() {
   server.serveStatic("/assets", LittleFS, "/assets", "max-age=31536000, immutable");
   server.serveStatic("/", LittleFS, "/");
   server.begin();
+  servidorEventos.begin();
 }
 
 void loop() {
   lerBotoes();
   lerComandoSerial();
+  aceitarTela();
+  manterTelas();
   server.handleClient();
 }

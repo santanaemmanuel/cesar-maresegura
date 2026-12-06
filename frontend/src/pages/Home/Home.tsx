@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import TotemLayout from '../../components/TotemLayout/TotemLayout'
 import Topbar from '../../components/Topbar/Topbar'
 import RiskCard from '../../components/RiskCard/RiskCard'
@@ -8,6 +9,9 @@ import MoonCard from '../../components/MoonCard/MoonCard'
 import NearbyPosts from '../../components/NearbyPosts/NearbyPosts'
 import { useStatus } from '../../hooks/useStatus'
 import { useNavegacaoTrechos } from '../../hooks/useNavegacaoTrechos'
+import { useBotoes } from '../../hooks/useBotoes'
+import { useInatividade } from '../../hooks/useInatividade'
+import { VOLTAR_AO_INICIO_APOS_MS } from '../../config'
 import { TRECHOS, INDICE_DO_TOTEM } from '../../services/trechos'
 import { riscoDemonstracao } from '../../mocks/painel'
 import styles from './Home.module.css'
@@ -18,6 +22,21 @@ export default function Home() {
   // Risco do trecho do totem: vem da placa.
   const { risco, conexao } = useStatus()
   const nav = useNavegacaoTrechos(TRECHOS.length, INDICE_DO_TOTEM)
+
+  // Conta os botões apertados: cada aperto reinicia o tempo de inatividade.
+  const [apertos, setApertos] = useState(0)
+
+  // Botões da placa (ou teclado no PC) controlam o carrossel e a tela.
+  useBotoes((botao) => {
+    setApertos((n) => n + 1)
+    if (botao === 'ESQUERDA') nav.anterior()
+    else if (botao === 'DIREITA') nav.proximo()
+    else if (botao === 'SELECT') nav.abrirFoco()
+    else if (botao === 'HOME') nav.voltarInicio()
+  })
+
+  // Sem interação por um tempo, volta para o trecho do totem.
+  useInatividade(VOLTAR_AO_INICIO_APOS_MS, !nav.noInicio, nav.voltarInicio, apertos)
 
   // Trecho do totem usa a placa; os outros, o risco de demonstração.
   const riscoDe = (i: number) =>

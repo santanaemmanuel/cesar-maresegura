@@ -52,6 +52,23 @@ Se o `esp32.local` não funcionar na sua rede, use o IP que aparece no Serial Mo
 $env:ESP32_URL="http://172.26.64.90"; npm run dev
 ```
 
+## Navegação no totem
+
+O carrossel de baixo mostra os trechos da orla (lidos de `coleta-dados/regiao.json`).
+
+| Botão da placa | No PC (teclado) | O que faz |
+| --- | --- | --- |
+| ESQUERDA / DIREITA | ← / → | Move o destaque no carrossel |
+| SELECT | Enter | Abre na tela o trecho destacado |
+| HOME | Home ou Esc | Volta para o trecho do totem |
+| — | — | Depois de 20 s sem uso, a tela volta sozinha para o trecho do totem |
+
+Também dá para tocar ou clicar direto num trecho do carrossel.
+
+- **Trecho do totem e tempo de volta:** em `frontend/src/config.ts` (`TRECHO_DO_TOTEM` e `VOLTAR_AO_INICIO_APOS_MS`).
+- **Como os botões chegam na tela:** a placa abre um canal de eventos na **porta 81** (`/eventos`); a tela recebe cada botão na hora. Não precisa instalar nenhuma biblioteca no Arduino IDE.
+- **Risco dos trechos:** o do trecho do totem vem da placa; o dos outros ainda é de demonstração (`frontend/src/mocks/painel.ts`).
+
 ## Coletando os dados das praias
 
 O script em `coleta-dados/` consulta o Open-Meteo (tempo, maré e ondas) e a camada pública de incidentes do CEMIT, e gera `coleta-dados/dados_praias.json` com um registro para cada um dos 8 locais de referência de Boa Viagem e Piedade.
