@@ -35,7 +35,7 @@ export default function NearbyPosts({
 
   return (
     <Card className={clsx(styles.nearbyCard, className)}>
-      <CardHeader title="POSTOS DA ORLA" sub="BUSQUE OUTROS PONTOS DE BANHO" />
+      <CardHeader title="POSTOS DA ORLA" sub="◀ ▶ ESCOLHA · SELECT ABRE · HOME VOLTA" />
 
       <nav className={styles.nav} aria-label="Trechos da orla">
         <button className={styles.arrow} onClick={onAnterior} aria-label="Trecho anterior">‹</button>

@@ -8,6 +8,7 @@ import MoonCard from '../../components/MoonCard/MoonCard'
 import NearbyPosts from '../../components/NearbyPosts/NearbyPosts'
 import { useStatus } from '../../hooks/useStatus'
 import { useNavegacaoTrechos } from '../../hooks/useNavegacaoTrechos'
+import { useBotoes } from '../../hooks/useBotoes'
 import { TRECHOS, INDICE_DO_TOTEM } from '../../services/trechos'
 import { riscoDemonstracao } from '../../mocks/painel'
 import styles from './Home.module.css'
@@ -18,6 +19,14 @@ export default function Home() {
   // Risco do trecho do totem: vem da placa.
   const { risco, conexao } = useStatus()
   const nav = useNavegacaoTrechos(TRECHOS.length, INDICE_DO_TOTEM)
+
+  // Botões da placa (ou teclado no PC) controlam o carrossel e a tela.
+  useBotoes((botao) => {
+    if (botao === 'ESQUERDA') nav.anterior()
+    else if (botao === 'DIREITA') nav.proximo()
+    else if (botao === 'SELECT') nav.abrirFoco()
+    else if (botao === 'HOME') nav.voltarInicio()
+  })
 
   // Trecho do totem usa a placa; os outros, o risco de demonstração.
   const riscoDe = (i: number) =>
