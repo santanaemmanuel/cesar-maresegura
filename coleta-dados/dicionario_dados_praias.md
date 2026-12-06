@@ -1,16 +1,31 @@
 # Dicionário de dados: `dados_praias.json`
 
-O arquivo é gerado por `coleta_dados_praias.py` e regravado por inteiro a cada chamada de `atualizar_dados()`. Um valor `null` significa que a fonte não forneceu aquele dado.
+O arquivo é gerado por `coleta_dados_praias.py` e regravado por inteiro a cada chamada de `atualizar_dados()`. Ele não vai para o git; o `dados_praias.exemplo.json` mostra um exemplo real de saída. Um valor `null` significa que a fonte não forneceu aquele dado.
 
 ## 1. Estrutura geral
+
+O que é igual para todos os locais aparece **uma vez só**, no bloco `geral`. Em `locais` fica apenas o que muda de um trecho para outro. Assim o arquivo fica menor (importante se a ESP32 for lê-lo) e não há dados repetidos.
 
 ```json
 {
   "atualizado_em": "...",
+  "regiao": "...",
+  "data": "...",
+  "hora": "...",
   "fuso_horario": "...",
   "dados_validos_em": { "meteorologia": "...", "marinha": "..." },
   "fonte": "...",
+  "atribuicao": "...",
   "criterio_historico": "...",
+  "geral": {
+    "temperatura": { ... },
+    "incidencia_solar": { ... },
+    "vento": { ... },
+    "altura_mare": { ... },
+    "onda": { ... },
+    "precipitacao": { ... },
+    "fase_lua": { ... }
+  },
   "locais": [ { ... }, { ... } ]
 }
 ```
@@ -20,47 +35,44 @@ O arquivo é gerado por `coleta_dados_praias.py` e regravado por inteiro a cada 
 | Chave | Tipo | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
 | `atualizado_em` | texto (ISO 8601) | `2026-11-11T14:45:20-03:00` | Momento em que o script rodou, no horário local, com o deslocamento em relação ao UTC. |
+| `regiao` | texto | `Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)` | Nome da região configurada em `regiao.json`. |
+| `data` | texto | `11/11/2026` | Data local da atualização, em `dd/mm/aaaa`. |
+| `hora` | texto | `14:45:20` | Hora local da atualização, em `hh:mm:ss` (24 horas). |
 | `fuso_horario` | texto | `America/Recife` | Fuso horário detectado pela API a partir das coordenadas. |
 | `dados_validos_em.meteorologia` | texto (ISO 8601) | `2026-11-11T14:30` | Horário a que os dados de tempo se referem. O modelo atualiza a cada 15 minutos, então pode ser um pouco anterior a `atualizado_em`. |
 | `dados_validos_em.marinha` | texto (ISO 8601) | `2026-11-11T14:30` | O mesmo, para os dados de maré e ondas. |
 | `fonte` | texto | `Open-Meteo (Forecast API e Marine API)` | Origem dos dados de clima, maré e ondas. |
-| `criterio_historico` | texto | — | Regra usada para distribuir os incidentes do CEMIT entre os locais (ver seção 4.9). |
-| `locais` | lista | — | Um objeto por local de referência. São 8, sempre na mesma ordem, de norte a sul: os 6 da tabela do guia de trechos, mais `Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)` e `Sul da Igrejinha (sentido Candeias)`. |
+| `atribuicao` | texto | `Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)` | Crédito exigido pela licença do Open-Meteo. **Toda tela que mostrar estes dados deve exibir este texto.** |
+| `criterio_historico` | texto | — | Regra usada para distribuir os incidentes do CEMIT entre os locais (ver seção 5.2). |
+| `geral` | objeto | — | Condições iguais para todos os locais (seção 4). |
+| `locais` | lista | — | Um objeto por local de referência (seção 5). São 8, sempre na mesma ordem, de norte a sul: os 6 da tabela do guia de trechos, mais `Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)` e `Sul da Igrejinha (sentido Candeias)`. |
 
 ## 3. De onde vem cada grupo de dados
 
-Os oito locais ficam em uma faixa de cerca de 9 km, da ordem da grade dos modelos. Por isso, os dados não são consultados na coordenada de cada local, e sim em pontos de coleta compartilhados:
+Os oito locais ficam em uma faixa de cerca de 9 km, menor que a grade dos modelos. Por isso, os dados não são consultados na coordenada de cada local, e sim em pontos de coleta compartilhados:
 
-| Grupo | Ponto de coleta | Coordenadas | Varia entre os locais? |
+| Grupo | Ponto de coleta | Coordenadas | Onde fica no JSON |
 | :--- | :--- | :--- | :--- |
-| Temperatura, sol, vento, chuva | Pracinha de Boa Viagem | `-8.1322, -34.8998` | Não, é igual nos 8. |
-| Maré | Porto do Recife | `-8.0550, -34.8700` | Não, é igual nos 8. |
-| Ondas, Zona A | Boa Viagem (Pracinha) | `-8.1322, -34.8998` | Igual nos 4 locais com arrecifes de Boa Viagem. |
-| Ondas, Zona B | Piedade (centro do trecho interditado) | `-8.1610, -34.9120` | Igual nos 3 locais de Piedade e no Primeiro e Segundo Jardim de Boa Viagem, que também é mar aberto. |
-| Fase da lua | Calculada no script | — | Não, é igual nos 8. |
-| Histórico de acidentes | Camada de incidentes do CEMIT | — | Sim, é próprio de cada local. |
+| Temperatura, sol, vento, chuva | Pracinha de Boa Viagem | `-8.1322, -34.8998` | `geral` |
+| Maré | Porto do Recife | `-8.0550, -34.8700` | `geral` |
+| Ondas | Mar aberto ao largo de Boa Viagem e Piedade | `-8.1322, -34.8998` | `geral` |
+| Fase da lua | Calculada no script | — | `geral` |
+| Arrecifes e status do trecho | Guia de trechos (fixo no script) | — | `locais` |
+| Histórico de acidentes | Camada de incidentes do CEMIT | — | `locais` |
 
-## 4. Chaves de cada item de `locais`
+**Por que as ondas vêm de um ponto só:** o modelo de ondas tem células de ~9 km e a mais próxima fica a cerca de 10 km da costa. Boa Viagem e Piedade caem na mesma célula, e o modelo não representa o bloqueio das ondas pelos arrecifes. Consultar dois pontos devolvia números idênticos. A diferença real entre os trechos vem de `arrecifes`, `status` e `historico_acidente`, que são próprios de cada local.
 
-### 4.1 Identificação
+**Para usar o projeto em outra praia:** edite `coleta-dados/regiao.json`, sem mexer no script:
 
-| Chave | Tipo | Exemplo | Significado |
-| :--- | :--- | :--- | :--- |
-| `nome` | texto | `Postos 6 a 8 (Padaria Boa Viagem)` | Nome do local de referência. Seis vêm da tabela do guia de trechos; os dois das pontas foram acrescentados a partir dos trechos de mar aberto citados no guia. |
-| `praia` | texto | `Boa Viagem` ou `Piedade` | Praia onde o local fica. |
-| `municipio` | texto | `Recife` ou `Jaboatão dos Guararapes` | Município da praia. |
-| `status` | texto | `Piscinas naturais na maré baixa` | Característica do trecho segundo o guia (piscinas naturais, limite dos arrecifes, área interditada). É fixo, não vem da API. |
-| `latitude` | número | `-8.1165` | Latitude do local, em graus decimais. Negativo indica sul. Nos dois locais das pontas, é o centro dos incidentes registrados pelo CEMIT ali, não um endereço oficial. |
-| `longitude` | número | `-34.8926` | Longitude do local, em graus decimais. Negativo indica oeste. |
+- `pontos_coleta`: coordenadas de onde buscar clima, maré e ondas da nova região;
+- `locais`: os trechos da nova praia, com `status` e `arrecifes` de cada um;
+- `nomes_cemit_por_extenso`: apelidos usados pelo CEMIT (pode ficar `{}`).
 
-### 4.2 Data e hora
+O formato do `dados_praias.json` não muda. O histórico do CEMIT só cobre praias de Pernambuco com registro de incidentes; em outros lugares os totais vêm `0`.
 
-| Chave | Tipo | Exemplo | Significado |
-| :--- | :--- | :--- | :--- |
-| `data` | texto | `11/11/2026` | Data local da atualização, em `dd/mm/aaaa`. |
-| `hora` | texto | `14:45:20` | Hora local da atualização, em `hh:mm:ss` (24 horas). |
+## 4. Bloco `geral`
 
-### 4.3 `temperatura`
+### 4.1 `temperatura`
 
 | Chave | Unidade | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
@@ -68,7 +80,7 @@ Os oito locais ficam em uma faixa de cerca de 9 km, da ordem da grade dos modelo
 | `sensacao_termica_c` | °C | `30.5` | Sensação térmica, que combina temperatura, umidade, vento e radiação solar. |
 | `umidade_relativa_pct` | % | `70` | Umidade relativa do ar a 2 m do solo. |
 
-### 4.4 `incidencia_solar`
+### 4.2 `incidencia_solar`
 
 | Chave | Unidade | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
@@ -76,7 +88,7 @@ Os oito locais ficam em uma faixa de cerca de 9 km, da ordem da grade dos modelo
 | `radiacao_solar_w_m2` | W/m² | `546.0` | Radiação solar que chega ao solo. É `0` à noite. |
 | `e_dia` | verdadeiro/falso | `true` | `true` se é dia no local, `false` se é noite. |
 
-### 4.5 `vento`
+### 4.3 `vento`
 
 | Chave | Unidade | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
@@ -84,7 +96,7 @@ Os oito locais ficam em uma faixa de cerca de 9 km, da ordem da grade dos modelo
 | `rajada_kmh` | km/h | `44.3` | Rajada máxima a 10 m do solo. |
 | `direcao_graus` | graus | `127` | Direção de onde o vento vem: 0 = norte, 90 = leste, 180 = sul, 270 = oeste. |
 
-### 4.6 `altura_mare`
+### 4.4 `altura_mare`
 
 | Chave | Tipo / unidade | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
@@ -97,32 +109,42 @@ Os oito locais ficam em uma faixa de cerca de 9 km, da ordem da grade dos modelo
 | `proxima_baixa_mar.altura_m` | m | `-0.71` | Altura prevista nessa maré baixa. |
 | `ponto_coleta` | texto | `Porto do Recife` | Ponto usado para consultar a maré. |
 
-### 4.7 `onda`
+### 4.5 `onda`
 
 | Chave | Tipo / unidade | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
-| `altura_m` | m | `1.32` | Altura significativa das ondas (média do terço mais alto). |
+| `altura_m` | m | `1.32` | Altura significativa das ondas no mar aberto (média do terço mais alto). |
 | `direcao_graus` | graus | `125` | Direção de onde as ondas vêm, na mesma convenção do vento. |
 | `periodo_s` | s | `6.3` | Intervalo médio entre duas ondas. |
-| `zona` | texto | `A` ou `B` | Zona oceanográfica do local: `A` para os trechos com arrecifes de Boa Viagem, `B` para os trechos de mar aberto (Piedade e Primeiro e Segundo Jardim de Boa Viagem). |
-| `tipo_trecho` | texto | `Com arrecifes` ou `Mar aberto` | Característica da zona. |
-| `ponto_coleta` | texto | `Boa Viagem (Pracinha)` | Ponto usado para consultar as ondas. |
+| `ponto_coleta` | texto | `Mar aberto ao largo de Boa Viagem e Piedade` | Ponto usado para consultar as ondas (ver seção 3). |
 
-Os valores vêm de um modelo de mar aberto, cuja célula mais próxima fica a alguns quilômetros da costa. Hoje as duas zonas caem na mesma célula, então os números saem iguais, e o modelo não representa o bloqueio das ondas pelos arrecifes.
-
-### 4.8 `precipitacao` e `fase_lua`
+### 4.6 `precipitacao` e `fase_lua`
 
 | Chave | Unidade | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
 | `precipitacao.atual_mm` | mm | `0.1` | Chuva no intervalo atual do modelo (15 minutos). |
 | `precipitacao.acumulado_24h_mm` | mm | `6.2` | Soma da chuva nas 24 horas anteriores ao horário dos dados. |
-| `fase_lua.fase` | texto | `Lua Nova` | Uma de oito fases: Lua Nova, Crescente Côncava, Quarto Crescente, Crescente Gibosa, Lua Cheia, Minguante Gibosa, Quarto Minguante, Minguante Côncava. |
+| `fase_lua.fase` | texto | `Lua Nova` | Uma de oito fases: Lua Nova, Lua Crescente, Quarto Crescente, Crescente Gibosa, Lua Cheia, Minguante Gibosa, Quarto Minguante, Lua Minguante. |
 | `fase_lua.idade_dias` | dias | `1.8` | Dias desde a última lua nova, de 0 a 29,5. |
 | `fase_lua.iluminacao_pct` | % | `3.7` | Parte do disco lunar iluminada: 0 na lua nova, 100 na lua cheia. |
 
 A fase da lua é calculada pelo ciclo médio de 29,53 dias, não vem de API. O erro pode chegar a algumas horas.
 
-### 4.9 `historico_acidente`
+## 5. Cada item de `locais`
+
+### 5.1 Identificação e características do trecho
+
+| Chave | Tipo | Exemplo | Significado |
+| :--- | :--- | :--- | :--- |
+| `nome` | texto | `Postos 6 a 8 (Padaria Boa Viagem)` | Nome do local de referência. Seis vêm da tabela do guia de trechos; os dois das pontas foram acrescentados a partir dos trechos de mar aberto citados no guia. |
+| `praia` | texto | `Boa Viagem` ou `Piedade` | Praia onde o local fica. |
+| `municipio` | texto | `Recife` ou `Jaboatão dos Guararapes` | Município da praia. |
+| `status` | texto | `Piscinas naturais na maré baixa` | Característica do trecho segundo o guia (piscinas naturais, limite dos arrecifes, área interditada). É fixo, não vem da API. |
+| `latitude` | número | `-8.1165` | Latitude do local, em graus decimais. Negativo indica sul. Nos dois locais das pontas, é o centro dos incidentes registrados pelo CEMIT ali, não um endereço oficial. |
+| `longitude` | número | `-34.8926` | Longitude do local, em graus decimais. Negativo indica oeste. |
+| `arrecifes` | verdadeiro/falso | `true` | `true` nos trechos protegidos pela barreira de arrecifes de Boa Viagem; `false` nos trechos de mar aberto (Piedade e Primeiro e Segundo Jardim de Boa Viagem). É fixo, não vem da API. |
+
+### 5.2 `historico_acidente`
 
 Vem da camada pública de incidentes com tubarões do CEMIT, a mesma do painel Monituba, e é consultada a cada atualização.
 

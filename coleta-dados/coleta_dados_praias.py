@@ -9,8 +9,13 @@ com cada incidente atribuído ao local de referência mais próximo da mesma pra
 Estratégia de coleta do clima, em apenas 2 requisições:
   - Meteorologia ....... ponto único central (Pracinha de Boa Viagem)
   - Maré ............... Porto do Recife
-  - Ondas, Zona A ...... Boa Viagem (com arrecifes)
-  - Ondas, Zona B ...... Piedade (mar aberto)
+  - Ondas .............. mar aberto ao largo da orla (um ponto só: a grade do
+                         modelo é maior que a orla inteira e não enxerga os arrecifes)
+
+O que é igual para todos os locais vai no bloco "geral" do JSON; em "locais"
+fica só o que muda de um trecho para outro.
+
+Para usar o projeto em outra praia, edite regiao.json (o script não muda).
 """
 
 import json
@@ -28,48 +33,24 @@ ARQUIVO_SAIDA = PASTA / "dados_praias.json"
 
 URL_TEMPO = "https://api.open-meteo.com/v1/forecast"
 URL_MARINHA = "https://marine-api.open-meteo.com/v1/marine"
+# Crédito exigido pela licença do Open-Meteo (CC BY 4.0): mostre junto dos dados.
+ATRIBUICAO = "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)"
+
 URL_INCIDENTES = ("https://services7.arcgis.com/2hg1sXlIgVFco4nc/arcgis/rest/services/"
                   "CEMIT_Incidentes/FeatureServer/0/query")
 
-# Pontos de coleta
-PONTO_METEOROLOGIA = {"nome": "Pracinha de Boa Viagem", "latitude": -8.1322, "longitude": -34.8998}
-PONTO_MARE = {"nome": "Porto do Recife", "latitude": -8.0550, "longitude": -34.8700}
-ZONAS_ONDA = {
-    "A": {"nome": "Boa Viagem (Pracinha)", "descricao": "Com arrecifes",
-          "latitude": -8.1322, "longitude": -34.8998},
-    "B": {"nome": "Piedade (centro do trecho interditado)", "descricao": "Mar aberto",
-          "latitude": -8.1610, "longitude": -34.9120},
-}
+# Região e locais vêm de regiao.json: para usar o projeto em outra praia,
+# edite só aquele arquivo (pontos de coleta + lista de locais).
+ARQUIVO_REGIAO = PASTA / "regiao.json"
+REGIAO = json.loads(ARQUIVO_REGIAO.read_text(encoding="utf-8"))
 
-# Locais de referência
-LOCAIS = [
-    {"nome": "Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Mar aberto / alto risco (banho desaconselhado)",
-     "latitude": -8.1037, "longitude": -34.8838, "zona_onda": "B"},
-    {"nome": "Postos 6 a 8 (Padaria Boa Viagem)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Piscinas naturais na maré baixa",
-     "latitude": -8.1165, "longitude": -34.8926, "zona_onda": "A"},
-    {"nome": "Quiosques 25 a 31 (Trecho Central)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Piscinas naturais na maré baixa",
-     "latitude": -8.1245, "longitude": -34.8962, "zona_onda": "A"},
-    {"nome": "Pracinha de Boa Viagem (Quiosques 36-37)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Arrecifes largos / Piscinas naturais",
-     "latitude": -8.1322, "longitude": -34.8998, "zona_onda": "A"},
-    {"nome": "Postos 14 e 15 (Trecho Sul)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Limite sul da barreira de arrecifes",
-     "latitude": -8.1415, "longitude": -34.9041, "zona_onda": "A"},
-    {"nome": "Hotel Barramares (Divisa Recife/Jaboatão)", "praia": "Piedade",
-     "municipio": "Jaboatão dos Guararapes",
-     "status": "Início norte da área 100% interditada",
-     "latitude": -8.1518, "longitude": -34.9088, "zona_onda": "B"},
-    {"nome": "Igrejinha de Piedade", "praia": "Piedade", "municipio": "Jaboatão dos Guararapes",
-     "status": "Fim sul da área 100% interditada",
-     "latitude": -8.1704, "longitude": -34.9154, "zona_onda": "B"},
-    {"nome": "Sul da Igrejinha (sentido Candeias)", "praia": "Piedade",
-     "municipio": "Jaboatão dos Guararapes",
-     "status": "Sem proibição legal, com placas de alerta (banho desaconselhado na maré alta)",
-     "latitude": -8.1815, "longitude": -34.9162, "zona_onda": "B"},
-]
+PONTO_METEOROLOGIA = REGIAO["pontos_coleta"]["meteorologia"]
+PONTO_MARE = REGIAO["pontos_coleta"]["mare"]
+# Um ponto só para as ondas: os trechos de uma mesma orla caem na mesma célula
+# do modelo. A diferença entre eles vem das características de cada local
+# (arrecifes, interdição) e do histórico de incidentes.
+PONTO_ONDA = REGIAO["pontos_coleta"]["onda"]
+LOCAIS = REGIAO["locais"]
 
 
 def _get(url, params):
@@ -104,8 +85,8 @@ def buscar_meteorologia():
 
 
 def buscar_marinha():
-    """Maré (Porto do Recife) e ondas (Zonas A e B) em uma única requisição."""
-    pontos = [PONTO_MARE, ZONAS_ONDA["A"], ZONAS_ONDA["B"]]
+    """Maré (Porto do Recife) e ondas (mar aberto) em uma única requisição."""
+    pontos = [PONTO_MARE, PONTO_ONDA]
     dados = _get(URL_MARINHA, {
         "latitude": ",".join(str(p["latitude"]) for p in pontos),
         "longitude": ",".join(str(p["longitude"]) for p in pontos),
@@ -114,7 +95,7 @@ def buscar_marinha():
         "forecast_days": 2,
         "timezone": "auto",
     })
-    return {"mare": dados[0], "A": dados[1], "B": dados[2]}
+    return {"mare": dados[0], "onda": dados[1]}
 
 
 def fase_da_lua(momento):
@@ -122,8 +103,8 @@ def fase_da_lua(momento):
     lua_nova_ref = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)
     ciclo = 29.530588853
     idade = ((momento - lua_nova_ref).total_seconds() / 86400) % ciclo
-    nomes = ["Lua Nova", "Crescente Côncava", "Quarto Crescente", "Crescente Gibosa",
-             "Lua Cheia", "Minguante Gibosa", "Quarto Minguante", "Minguante Côncava"]
+    nomes = ["Lua Nova", "Lua Crescente", "Quarto Crescente", "Crescente Gibosa",
+             "Lua Cheia", "Minguante Gibosa", "Quarto Minguante", "Lua Minguante"]
     return {
         "fase": nomes[int(idade / ciclo * 8 + 0.5) % 8],
         "idade_dias": round(idade, 1),
@@ -194,11 +175,8 @@ def _distancia_m(lat1, lon1, lat2, lon2):
     return 6371000 * math.hypot(dx, dy)
 
 
-# Nomes que o CEMIT abrevia e que o JSON mostra por extenso
-NOMES_POR_EXTENSO = {
-    "1 jardim": "Primeiro Jardim de Boa Viagem",
-    "2 jardim": "Segundo Jardim de Boa Viagem",
-}
+# Nomes que o CEMIT abrevia e que o JSON mostra por extenso (definidos em regiao.json)
+NOMES_POR_EXTENSO = REGIAO.get("nomes_cemit_por_extenso", {})
 
 
 def _nome_local(texto):
@@ -268,62 +246,66 @@ def atualizar_dados(caminho=ARQUIVO_SAIDA):
     lua = fase_da_lua(agora)
     mare = _resumo_mare(marinha["mare"])
     chuva_24h = _chuva_24h(tempo)
+    onda = marinha["onda"]["current"]
 
-    locais = []
-    for local in LOCAIS:
-        zona = local["zona_onda"]
-        onda = marinha[zona]["current"]
-        locais.append({
-            "nome": local["nome"],
-            "praia": local["praia"],
-            "municipio": local["municipio"],
-            "status": local["status"],
-            "latitude": local["latitude"],
-            "longitude": local["longitude"],
-            "data": agora.strftime("%d/%m/%Y"),
-            "hora": agora.strftime("%H:%M:%S"),
-            "temperatura": {
-                "atual_c": atual["temperature_2m"],
-                "sensacao_termica_c": atual["apparent_temperature"],
-                "umidade_relativa_pct": atual["relative_humidity_2m"],
-            },
-            "incidencia_solar": {
-                "indice_uv": atual["uv_index"],
-                "radiacao_solar_w_m2": atual["shortwave_radiation"],
-                "e_dia": bool(atual["is_day"]),
-            },
-            "vento": {
-                "velocidade_kmh": atual["wind_speed_10m"],
-                "rajada_kmh": atual["wind_gusts_10m"],
-                "direcao_graus": atual["wind_direction_10m"],
-            },
-            "altura_mare": mare,
-            "onda": {
-                "altura_m": onda["wave_height"],
-                "direcao_graus": onda["wave_direction"],
-                "periodo_s": onda["wave_period"],
-                "zona": zona,
-                "tipo_trecho": ZONAS_ONDA[zona]["descricao"],
-                "ponto_coleta": ZONAS_ONDA[zona]["nome"],
-            },
-            "precipitacao": {
-                "atual_mm": atual["precipitation"],
-                "acumulado_24h_mm": chuva_24h,
-            },
-            "fase_lua": lua,
-            "historico_acidente": historico[local["nome"]],
-        })
+    # Igual para todos os locais: vai uma vez só, no bloco "geral".
+    geral = {
+        "temperatura": {
+            "atual_c": atual["temperature_2m"],
+            "sensacao_termica_c": atual["apparent_temperature"],
+            "umidade_relativa_pct": atual["relative_humidity_2m"],
+        },
+        "incidencia_solar": {
+            "indice_uv": atual["uv_index"],
+            "radiacao_solar_w_m2": atual["shortwave_radiation"],
+            "e_dia": bool(atual["is_day"]),
+        },
+        "vento": {
+            "velocidade_kmh": atual["wind_speed_10m"],
+            "rajada_kmh": atual["wind_gusts_10m"],
+            "direcao_graus": atual["wind_direction_10m"],
+        },
+        "altura_mare": mare,
+        "onda": {
+            "altura_m": onda["wave_height"],
+            "direcao_graus": onda["wave_direction"],
+            "periodo_s": onda["wave_period"],
+            "ponto_coleta": PONTO_ONDA["nome"],
+        },
+        "precipitacao": {
+            "atual_mm": atual["precipitation"],
+            "acumulado_24h_mm": chuva_24h,
+        },
+        "fase_lua": lua,
+    }
+
+    # Só o que muda de um trecho para outro.
+    locais = [{
+        "nome": local["nome"],
+        "praia": local["praia"],
+        "municipio": local["municipio"],
+        "status": local["status"],
+        "latitude": local["latitude"],
+        "longitude": local["longitude"],
+        "arrecifes": local["arrecifes"],
+        "historico_acidente": historico[local["nome"]],
+    } for local in LOCAIS]
 
     resultado = {
         "atualizado_em": agora.isoformat(timespec="seconds"),
+        "data": agora.strftime("%d/%m/%Y"),
+        "hora": agora.strftime("%H:%M:%S"),
+        "regiao": REGIAO["nome"],
         "fuso_horario": tempo["timezone"],
         "dados_validos_em": {
             "meteorologia": atual["time"],
             "marinha": marinha["mare"]["current"]["time"],
         },
         "fonte": "Open-Meteo (Forecast API e Marine API)",
+        "atribuicao": ATRIBUICAO,
         "criterio_historico": "Incidentes do CEMIT atribuídos ao local de referência "
                               "mais próximo dentro da mesma praia.",
+        "geral": geral,
         "locais": locais,
     }
     _gravar_json(Path(caminho), resultado)
@@ -332,7 +314,12 @@ def atualizar_dados(caminho=ARQUIVO_SAIDA):
 
 if __name__ == "__main__":
     dados = atualizar_dados()
+    geral = dados["geral"]
     print(f"{ARQUIVO_SAIDA.name} atualizado em {dados['atualizado_em']}")
+    print(f"Geral: {geral['temperatura']['atual_c']} °C, maré {geral['altura_mare']['altura_m']} m, "
+          f"onda {geral['onda']['altura_m']} m")
     for item in dados["locais"]:
-        print(f"- {item['nome']} ({item['praia']}): {item['temperatura']['atual_c']} °C, "
-              f"maré {item['altura_mare']['altura_m']} m, onda {item['onda']['altura_m']} m")
+        hist = item["historico_acidente"] or {}
+        print(f"- {item['nome']} ({item['praia']}): "
+              f"{'com arrecifes' if item['arrecifes'] else 'mar aberto'}, "
+              f"{hist.get('total_incidentes', '?')} incidentes")

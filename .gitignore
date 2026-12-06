@@ -11,6 +11,7 @@ frontend/node_modules/
 data/
 
 # Coleta de dados (Python)
+# Gerado pelo script a cada execução; o modelo versionado é dados_praias.exemplo.json
+coleta-dados/dados_praias.json
 __pycache__/
 *.tmp
-.cache*
