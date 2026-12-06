@@ -15,7 +15,7 @@ Estratégia de coleta do clima, em apenas 2 requisições:
 O que é igual para todos os locais vai no bloco "geral" do JSON; em "locais"
 fica só o que muda de um trecho para outro.
 
-Para usar o projeto em outra praia, troque os pontos de coleta e a lista LOCAIS.
+Para usar o projeto em outra praia, edite regiao.json (o script não muda).
 """
 
 import json
@@ -39,44 +39,18 @@ ATRIBUICAO = "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)"
 URL_INCIDENTES = ("https://services7.arcgis.com/2hg1sXlIgVFco4nc/arcgis/rest/services/"
                   "CEMIT_Incidentes/FeatureServer/0/query")
 
-# Pontos de coleta
-PONTO_METEOROLOGIA = {"nome": "Pracinha de Boa Viagem", "latitude": -8.1322, "longitude": -34.8998}
-PONTO_MARE = {"nome": "Porto do Recife", "latitude": -8.0550, "longitude": -34.8700}
-# Um ponto só para as ondas: Boa Viagem e Piedade caem na mesma célula do modelo
-# (fica a ~10 km da costa). A diferença entre os trechos vem das características
-# de cada local (arrecifes, interdição) e do histórico de incidentes.
-PONTO_ONDA = {"nome": "Mar aberto ao largo de Boa Viagem e Piedade",
-              "latitude": -8.1322, "longitude": -34.8998}
+# Região e locais vêm de regiao.json: para usar o projeto em outra praia,
+# edite só aquele arquivo (pontos de coleta + lista de locais).
+ARQUIVO_REGIAO = PASTA / "regiao.json"
+REGIAO = json.loads(ARQUIVO_REGIAO.read_text(encoding="utf-8"))
 
-# Locais de referência
-LOCAIS = [
-    {"nome": "Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Mar aberto / alto risco (banho desaconselhado)",
-     "latitude": -8.1037, "longitude": -34.8838, "arrecifes": False},
-    {"nome": "Postos 6 a 8 (Padaria Boa Viagem)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Piscinas naturais na maré baixa",
-     "latitude": -8.1165, "longitude": -34.8926, "arrecifes": True},
-    {"nome": "Quiosques 25 a 31 (Trecho Central)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Piscinas naturais na maré baixa",
-     "latitude": -8.1245, "longitude": -34.8962, "arrecifes": True},
-    {"nome": "Pracinha de Boa Viagem (Quiosques 36-37)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Arrecifes largos / Piscinas naturais",
-     "latitude": -8.1322, "longitude": -34.8998, "arrecifes": True},
-    {"nome": "Postos 14 e 15 (Trecho Sul)", "praia": "Boa Viagem", "municipio": "Recife",
-     "status": "Limite sul da barreira de arrecifes",
-     "latitude": -8.1415, "longitude": -34.9041, "arrecifes": True},
-    {"nome": "Hotel Barramares (Divisa Recife/Jaboatão)", "praia": "Piedade",
-     "municipio": "Jaboatão dos Guararapes",
-     "status": "Início norte da área 100% interditada",
-     "latitude": -8.1518, "longitude": -34.9088, "arrecifes": False},
-    {"nome": "Igrejinha de Piedade", "praia": "Piedade", "municipio": "Jaboatão dos Guararapes",
-     "status": "Fim sul da área 100% interditada",
-     "latitude": -8.1704, "longitude": -34.9154, "arrecifes": False},
-    {"nome": "Sul da Igrejinha (sentido Candeias)", "praia": "Piedade",
-     "municipio": "Jaboatão dos Guararapes",
-     "status": "Sem proibição legal, com placas de alerta (banho desaconselhado na maré alta)",
-     "latitude": -8.1815, "longitude": -34.9162, "arrecifes": False},
-]
+PONTO_METEOROLOGIA = REGIAO["pontos_coleta"]["meteorologia"]
+PONTO_MARE = REGIAO["pontos_coleta"]["mare"]
+# Um ponto só para as ondas: os trechos de uma mesma orla caem na mesma célula
+# do modelo. A diferença entre eles vem das características de cada local
+# (arrecifes, interdição) e do histórico de incidentes.
+PONTO_ONDA = REGIAO["pontos_coleta"]["onda"]
+LOCAIS = REGIAO["locais"]
 
 
 def _get(url, params):
@@ -201,11 +175,8 @@ def _distancia_m(lat1, lon1, lat2, lon2):
     return 6371000 * math.hypot(dx, dy)
 
 
-# Nomes que o CEMIT abrevia e que o JSON mostra por extenso
-NOMES_POR_EXTENSO = {
-    "1 jardim": "Primeiro Jardim de Boa Viagem",
-    "2 jardim": "Segundo Jardim de Boa Viagem",
-}
+# Nomes que o CEMIT abrevia e que o JSON mostra por extenso (definidos em regiao.json)
+NOMES_POR_EXTENSO = REGIAO.get("nomes_cemit_por_extenso", {})
 
 
 def _nome_local(texto):
@@ -324,6 +295,7 @@ def atualizar_dados(caminho=ARQUIVO_SAIDA):
         "atualizado_em": agora.isoformat(timespec="seconds"),
         "data": agora.strftime("%d/%m/%Y"),
         "hora": agora.strftime("%H:%M:%S"),
+        "regiao": REGIAO["nome"],
         "fuso_horario": tempo["timezone"],
         "dados_validos_em": {
             "meteorologia": atual["time"],

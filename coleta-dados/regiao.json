@@ -1,0 +1,99 @@
+{
+  "_como_usar": "Para levar o totem para outra praia, edite este arquivo: os pontos de coleta e a lista de locais. O script não precisa mudar.",
+  "nome": "Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)",
+  "pontos_coleta": {
+    "meteorologia": {
+      "nome": "Pracinha de Boa Viagem",
+      "latitude": -8.1322,
+      "longitude": -34.8998
+    },
+    "mare": {
+      "nome": "Porto do Recife",
+      "latitude": -8.055,
+      "longitude": -34.87
+    },
+    "onda": {
+      "nome": "Mar aberto ao largo de Boa Viagem e Piedade",
+      "latitude": -8.1322,
+      "longitude": -34.8998
+    }
+  },
+  "nomes_cemit_por_extenso": {
+    "1 jardim": "Primeiro Jardim de Boa Viagem",
+    "2 jardim": "Segundo Jardim de Boa Viagem"
+  },
+  "locais": [
+    {
+      "nome": "Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)",
+      "praia": "Boa Viagem",
+      "municipio": "Recife",
+      "status": "Mar aberto / alto risco (banho desaconselhado)",
+      "latitude": -8.1037,
+      "longitude": -34.8838,
+      "arrecifes": false
+    },
+    {
+      "nome": "Postos 6 a 8 (Padaria Boa Viagem)",
+      "praia": "Boa Viagem",
+      "municipio": "Recife",
+      "status": "Piscinas naturais na maré baixa",
+      "latitude": -8.1165,
+      "longitude": -34.8926,
+      "arrecifes": true
+    },
+    {
+      "nome": "Quiosques 25 a 31 (Trecho Central)",
+      "praia": "Boa Viagem",
+      "municipio": "Recife",
+      "status": "Piscinas naturais na maré baixa",
+      "latitude": -8.1245,
+      "longitude": -34.8962,
+      "arrecifes": true
+    },
+    {
+      "nome": "Pracinha de Boa Viagem (Quiosques 36-37)",
+      "praia": "Boa Viagem",
+      "municipio": "Recife",
+      "status": "Arrecifes largos / Piscinas naturais",
+      "latitude": -8.1322,
+      "longitude": -34.8998,
+      "arrecifes": true
+    },
+    {
+      "nome": "Postos 14 e 15 (Trecho Sul)",
+      "praia": "Boa Viagem",
+      "municipio": "Recife",
+      "status": "Limite sul da barreira de arrecifes",
+      "latitude": -8.1415,
+      "longitude": -34.9041,
+      "arrecifes": true
+    },
+    {
+      "nome": "Hotel Barramares (Divisa Recife/Jaboatão)",
+      "praia": "Piedade",
+      "municipio": "Jaboatão dos Guararapes",
+      "status": "Início norte da área 100% interditada",
+      "latitude": -8.1518,
+      "longitude": -34.9088,
+      "arrecifes": false
+    },
+    {
+      "nome": "Igrejinha de Piedade",
+      "praia": "Piedade",
+      "municipio": "Jaboatão dos Guararapes",
+      "status": "Fim sul da área 100% interditada",
+      "latitude": -8.1704,
+      "longitude": -34.9154,
+      "arrecifes": false
+    },
+    {
+      "nome": "Sul da Igrejinha (sentido Candeias)",
+      "praia": "Piedade",
+      "municipio": "Jaboatão dos Guararapes",
+      "status": "Sem proibição legal, com placas de alerta (banho desaconselhado na maré alta)",
+      "latitude": -8.1815,
+      "longitude": -34.9162,
+      "arrecifes": false
+    }
+  ]
+}

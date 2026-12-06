@@ -13,6 +13,7 @@ cesar-maresegura/
 ├── secrets.h              ← suas credenciais (NÃO vai para o git)
 ├── coleta-dados/          ← script Python que coleta clima, maré, ondas e acidentes
 │   ├── coleta_dados_praias.py
+│   ├── regiao.json                ← praia, pontos de coleta e trechos (edite para mudar de lugar)
 │   ├── dados_praias.exemplo.json  ← exemplo de saída (o dados_praias.json gerado NÃO vai para o git)
 │   ├── dicionario_dados_praias.md ← o que significa cada campo do JSON
 │   └── requirements.txt
@@ -62,6 +63,8 @@ cd coleta-dados
 pip install -r requirements.txt
 python coleta_dados_praias.py
 ```
+
+Para levar o totem para outra praia, edite `coleta-dados/regiao.json` (pontos de coleta e lista de trechos); o script não muda.
 
 Os dados do Open-Meteo são livres para uso não comercial, mas a licença (CC BY 4.0) exige crédito: quando o painel passar a mostrá-los, ele deve exibir o texto do campo `atribuicao` do JSON.
 

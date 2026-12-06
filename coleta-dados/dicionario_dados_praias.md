@@ -9,6 +9,7 @@ O que é igual para todos os locais aparece **uma vez só**, no bloco `geral`. E
 ```json
 {
   "atualizado_em": "...",
+  "regiao": "...",
   "data": "...",
   "hora": "...",
   "fuso_horario": "...",
@@ -34,6 +35,7 @@ O que é igual para todos os locais aparece **uma vez só**, no bloco `geral`. E
 | Chave | Tipo | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
 | `atualizado_em` | texto (ISO 8601) | `2026-11-11T14:45:20-03:00` | Momento em que o script rodou, no horário local, com o deslocamento em relação ao UTC. |
+| `regiao` | texto | `Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)` | Nome da região configurada em `regiao.json`. |
 | `data` | texto | `11/11/2026` | Data local da atualização, em `dd/mm/aaaa`. |
 | `hora` | texto | `14:45:20` | Hora local da atualização, em `hh:mm:ss` (24 horas). |
 | `fuso_horario` | texto | `America/Recife` | Fuso horário detectado pela API a partir das coordenadas. |
@@ -60,7 +62,13 @@ Os oito locais ficam em uma faixa de cerca de 9 km, menor que a grade dos modelo
 
 **Por que as ondas vêm de um ponto só:** o modelo de ondas tem células de ~9 km e a mais próxima fica a cerca de 10 km da costa. Boa Viagem e Piedade caem na mesma célula, e o modelo não representa o bloqueio das ondas pelos arrecifes. Consultar dois pontos devolvia números idênticos. A diferença real entre os trechos vem de `arrecifes`, `status` e `historico_acidente`, que são próprios de cada local.
 
-**Para usar o projeto em outra praia:** troque os pontos de coleta (`PONTO_METEOROLOGIA`, `PONTO_MARE`, `PONTO_ONDA`) e a lista `LOCAIS` no início do script. O formato do JSON não muda.
+**Para usar o projeto em outra praia:** edite `coleta-dados/regiao.json`, sem mexer no script:
+
+- `pontos_coleta`: coordenadas de onde buscar clima, maré e ondas da nova região;
+- `locais`: os trechos da nova praia, com `status` e `arrecifes` de cada um;
+- `nomes_cemit_por_extenso`: apelidos usados pelo CEMIT (pode ficar `{}`).
+
+O formato do `dados_praias.json` não muda. O histórico do CEMIT só cobre praias de Pernambuco com registro de incidentes; em outros lugares os totais vêm `0`.
 
 ## 4. Bloco `geral`
 

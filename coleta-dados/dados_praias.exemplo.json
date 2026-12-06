@@ -1,11 +1,12 @@
 {
-  "atualizado_em": "2026-12-06T18:23:56-03:00",
+  "atualizado_em": "2026-12-06T18:32:26-03:00",
   "data": "06/12/2026",
-  "hora": "18:23:56",
+  "hora": "18:32:26",
+  "regiao": "Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)",
   "fuso_horario": "America/Recife",
   "dados_validos_em": {
-    "meteorologia": "2026-12-06T18:15",
-    "marinha": "2026-12-06T18:15"
+    "meteorologia": "2026-12-06T18:30",
+    "marinha": "2026-12-06T18:30"
   },
   "fonte": "Open-Meteo (Forecast API e Marine API)",
   "atribuicao": "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)",
@@ -13,8 +14,8 @@
   "geral": {
     "temperatura": {
       "atual_c": 27.2,
-      "sensacao_termica_c": 30.5,
-      "umidade_relativa_pct": 76
+      "sensacao_termica_c": 30.6,
+      "umidade_relativa_pct": 77
     },
     "incidencia_solar": {
       "indice_uv": 0.0,
@@ -22,12 +23,12 @@
       "e_dia": false
     },
     "vento": {
-      "velocidade_kmh": 13.4,
-      "rajada_kmh": 33.5,
-      "direcao_graus": 140
+      "velocidade_kmh": 12.8,
+      "rajada_kmh": 31.7,
+      "direcao_graus": 141
     },
     "altura_mare": {
-      "altura_m": -0.33,
+      "altura_m": -0.41,
       "referencia": "nível médio do mar (MSL)",
       "tendencia": "descendo",
       "proxima_preamar": {
@@ -42,8 +43,8 @@
     },
     "onda": {
       "altura_m": 1.12,
-      "direcao_graus": 119,
-      "periodo_s": 6.5,
+      "direcao_graus": 120,
+      "periodo_s": 6.55,
       "ponto_coleta": "Mar aberto ao largo de Boa Viagem e Piedade"
     },
     "precipitacao": {
