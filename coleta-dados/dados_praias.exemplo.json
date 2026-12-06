@@ -1,12 +1,60 @@
 {
-  "atualizado_em": "2026-12-02T12:13:59-03:00",
+  "atualizado_em": "2026-12-06T18:22:38-03:00",
+  "data": "06/12/2026",
+  "hora": "18:22:38",
   "fuso_horario": "America/Recife",
   "dados_validos_em": {
-    "meteorologia": "2026-12-02T12:00",
-    "marinha": "2026-12-02T12:00"
+    "meteorologia": "2026-12-06T18:15",
+    "marinha": "2026-12-06T18:15"
   },
   "fonte": "Open-Meteo (Forecast API e Marine API)",
   "criterio_historico": "Incidentes do CEMIT atribuídos ao local de referência mais próximo dentro da mesma praia.",
+  "geral": {
+    "temperatura": {
+      "atual_c": 27.2,
+      "sensacao_termica_c": 30.5,
+      "umidade_relativa_pct": 76
+    },
+    "incidencia_solar": {
+      "indice_uv": 0.0,
+      "radiacao_solar_w_m2": 0.0,
+      "e_dia": false
+    },
+    "vento": {
+      "velocidade_kmh": 13.4,
+      "rajada_kmh": 33.5,
+      "direcao_graus": 140
+    },
+    "altura_mare": {
+      "altura_m": -0.33,
+      "referencia": "nível médio do mar (MSL)",
+      "tendencia": "descendo",
+      "proxima_preamar": {
+        "hora": "07/12/2026 02:00",
+        "altura_m": 0.99
+      },
+      "proxima_baixa_mar": {
+        "hora": "06/12/2026 20:00",
+        "altura_m": -0.63
+      },
+      "ponto_coleta": "Porto do Recife"
+    },
+    "onda": {
+      "altura_m": 1.12,
+      "direcao_graus": 119,
+      "periodo_s": 6.5,
+      "ponto_coleta": "Mar aberto ao largo de Boa Viagem e Piedade"
+    },
+    "precipitacao": {
+      "atual_mm": 0.0,
+      "acumulado_24h_mm": 3.7
+    },
+    "fase_lua": {
+      "fase": "Minguante Côncava",
+      "idade_dias": 27.0,
+      "iluminacao_pct": 7.2
+    }
+  },
   "locais": [
     {
       "nome": "Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)",
@@ -15,54 +63,7 @@
       "status": "Mar aberto / alto risco (banho desaconselhado)",
       "latitude": -8.1037,
       "longitude": -34.8838,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "B",
-        "tipo_trecho": "Mar aberto",
-        "ponto_coleta": "Piedade (centro do trecho interditado)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": false,
       "historico_acidente": {
         "total_incidentes": 5,
         "ultimo_incidente": {
@@ -83,54 +84,7 @@
       "status": "Piscinas naturais na maré baixa",
       "latitude": -8.1165,
       "longitude": -34.8926,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "A",
-        "tipo_trecho": "Com arrecifes",
-        "ponto_coleta": "Boa Viagem (Pracinha)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": true,
       "historico_acidente": {
         "total_incidentes": 12,
         "ultimo_incidente": {
@@ -151,54 +105,7 @@
       "status": "Piscinas naturais na maré baixa",
       "latitude": -8.1245,
       "longitude": -34.8962,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "A",
-        "tipo_trecho": "Com arrecifes",
-        "ponto_coleta": "Boa Viagem (Pracinha)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": true,
       "historico_acidente": {
         "total_incidentes": 1,
         "ultimo_incidente": {
@@ -219,54 +126,7 @@
       "status": "Arrecifes largos / Piscinas naturais",
       "latitude": -8.1322,
       "longitude": -34.8998,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "A",
-        "tipo_trecho": "Com arrecifes",
-        "ponto_coleta": "Boa Viagem (Pracinha)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": true,
       "historico_acidente": {
         "total_incidentes": 6,
         "ultimo_incidente": {
@@ -287,54 +147,7 @@
       "status": "Limite sul da barreira de arrecifes",
       "latitude": -8.1415,
       "longitude": -34.9041,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "A",
-        "tipo_trecho": "Com arrecifes",
-        "ponto_coleta": "Boa Viagem (Pracinha)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": true,
       "historico_acidente": {
         "total_incidentes": 1,
         "ultimo_incidente": {
@@ -355,54 +168,7 @@
       "status": "Início norte da área 100% interditada",
       "latitude": -8.1518,
       "longitude": -34.9088,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "B",
-        "tipo_trecho": "Mar aberto",
-        "ponto_coleta": "Piedade (centro do trecho interditado)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": false,
       "historico_acidente": {
         "total_incidentes": 3,
         "ultimo_incidente": {
@@ -423,54 +189,7 @@
       "status": "Fim sul da área 100% interditada",
       "latitude": -8.1704,
       "longitude": -34.9154,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "B",
-        "tipo_trecho": "Mar aberto",
-        "ponto_coleta": "Piedade (centro do trecho interditado)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": false,
       "historico_acidente": {
         "total_incidentes": 16,
         "ultimo_incidente": {
@@ -491,54 +210,7 @@
       "status": "Sem proibição legal, com placas de alerta (banho desaconselhado na maré alta)",
       "latitude": -8.1815,
       "longitude": -34.9162,
-      "data": "02/12/2026",
-      "hora": "12:13:59",
-      "temperatura": {
-        "atual_c": 29.6,
-        "sensacao_termica_c": 34.4,
-        "umidade_relativa_pct": 67
-      },
-      "incidencia_solar": {
-        "indice_uv": 7.45,
-        "radiacao_solar_w_m2": 952.0,
-        "e_dia": true
-      },
-      "vento": {
-        "velocidade_kmh": 17.3,
-        "rajada_kmh": 42.1,
-        "direcao_graus": 118
-      },
-      "altura_mare": {
-        "altura_m": 0.62,
-        "referencia": "nível médio do mar (MSL)",
-        "tendencia": "descendo",
-        "proxima_preamar": {
-          "hora": "02/12/2026 23:00",
-          "altura_m": 0.86
-        },
-        "proxima_baixa_mar": {
-          "hora": "02/12/2026 17:00",
-          "altura_m": -0.3
-        },
-        "ponto_coleta": "Porto do Recife"
-      },
-      "onda": {
-        "altura_m": 1.24,
-        "direcao_graus": 122,
-        "periodo_s": 7.55,
-        "zona": "B",
-        "tipo_trecho": "Mar aberto",
-        "ponto_coleta": "Piedade (centro do trecho interditado)"
-      },
-      "precipitacao": {
-        "atual_mm": 0.0,
-        "acumulado_24h_mm": 4.5
-      },
-      "fase_lua": {
-        "fase": "Quarto Minguante",
-        "idade_dias": 22.7,
-        "iluminacao_pct": 43.9
-      },
+      "arrecifes": false,
       "historico_acidente": {
         "total_incidentes": 5,
         "ultimo_incidente": {
