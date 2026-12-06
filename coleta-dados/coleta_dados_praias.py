@@ -126,8 +126,8 @@ def fase_da_lua(momento):
     lua_nova_ref = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)
     ciclo = 29.530588853
     idade = ((momento - lua_nova_ref).total_seconds() / 86400) % ciclo
-    nomes = ["Lua Nova", "Crescente Côncava", "Quarto Crescente", "Crescente Gibosa",
-             "Lua Cheia", "Minguante Gibosa", "Quarto Minguante", "Minguante Côncava"]
+    nomes = ["Lua Nova", "Lua Crescente", "Quarto Crescente", "Crescente Gibosa",
+             "Lua Cheia", "Minguante Gibosa", "Quarto Minguante", "Lua Minguante"]
     return {
         "fase": nomes[int(idade / ciclo * 8 + 0.5) % 8],
         "idade_dias": round(idade, 1),

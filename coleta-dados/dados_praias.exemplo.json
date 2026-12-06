@@ -1,7 +1,7 @@
 {
-  "atualizado_em": "2026-12-06T18:22:38-03:00",
+  "atualizado_em": "2026-12-06T18:23:38-03:00",
   "data": "06/12/2026",
-  "hora": "18:22:38",
+  "hora": "18:23:38",
   "fuso_horario": "America/Recife",
   "dados_validos_em": {
     "meteorologia": "2026-12-06T18:15",
@@ -50,7 +50,7 @@
       "acumulado_24h_mm": 3.7
     },
     "fase_lua": {
-      "fase": "Minguante Côncava",
+      "fase": "Lua Minguante",
       "idade_dias": 27.0,
       "iluminacao_pct": 7.2
     }

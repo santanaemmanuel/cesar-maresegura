@@ -114,7 +114,7 @@ Os oito locais ficam em uma faixa de cerca de 9 km, menor que a grade dos modelo
 | :--- | :--- | :--- | :--- |
 | `precipitacao.atual_mm` | mm | `0.1` | Chuva no intervalo atual do modelo (15 minutos). |
 | `precipitacao.acumulado_24h_mm` | mm | `6.2` | Soma da chuva nas 24 horas anteriores ao horário dos dados. |
-| `fase_lua.fase` | texto | `Lua Nova` | Uma de oito fases: Lua Nova, Crescente Côncava, Quarto Crescente, Crescente Gibosa, Lua Cheia, Minguante Gibosa, Quarto Minguante, Minguante Côncava. |
+| `fase_lua.fase` | texto | `Lua Nova` | Uma de oito fases: Lua Nova, Lua Crescente, Quarto Crescente, Crescente Gibosa, Lua Cheia, Minguante Gibosa, Quarto Minguante, Lua Minguante. |
 | `fase_lua.idade_dias` | dias | `1.8` | Dias desde a última lua nova, de 0 a 29,5. |
 | `fase_lua.iluminacao_pct` | % | `3.7` | Parte do disco lunar iluminada: 0 na lua nova, 100 na lua cheia. |
 
