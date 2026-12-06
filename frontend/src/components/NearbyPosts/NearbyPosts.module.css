@@ -38,8 +38,9 @@
   display: none;
 }
 
+/* 5 por vez (número ímpar): o trecho em foco fica no centro e os vizinhos inteiros */
 .lista li {
-  flex: 0 0 calc((100% - 3 * 6px) / 4);
+  flex: 0 0 calc((100% - 4 * 6px) / 5);
   min-width: 130px;
   scroll-snap-align: center;
   display: flex;

@@ -1,4 +1,5 @@
 import TotemLayout from '../../components/TotemLayout/TotemLayout'
+import Topbar from '../../components/Topbar/Topbar'
 import RiskCard from '../../components/RiskCard/RiskCard'
 import TideCard from '../../components/TideCard/TideCard'
 import WeatherCard from '../../components/WeatherCard/WeatherCard'
@@ -22,10 +23,19 @@ export default function Home() {
   const riscoDe = (i: number) =>
     i === INDICE_DO_TOTEM ? risco : riscoDemonstracao[TRECHOS[i].nome] ?? null
 
+  const trecho = TRECHOS[nav.selecionado]
+  const doTotem = nav.selecionado === INDICE_DO_TOTEM
+
   return (
-    <TotemLayout>
+    <TotemLayout cabecalho={<Topbar trecho={trecho} doTotem={doTotem} />}>
       <main className={styles.grid}>
-        <RiskCard risco={risco} conexao={conexao} className={styles.risk} />
+        <RiskCard
+          risco={riscoDe(nav.selecionado)}
+          conexao={doTotem ? conexao : 'online'}
+          trecho={trecho}
+          demonstracao={!doTotem}
+          className={styles.risk}
+        />
         <TideCard className={styles.tide} />
         <WeatherCard className={styles.weather} />
         <SunCard className={styles.sun} />

@@ -3,13 +3,6 @@ import type { NivelRisco } from '../services/api'
 // Dados de demonstração do painel.
 // Cada bloco aqui vai ser trocado por dados reais (API da placa ou serviços externos).
 
-export const local = {
-  praia: 'Praia de Boa Viagem',
-  cidade: 'Recife · Pernambuco · Brasil',
-  quiosque: 'Quiosque 12',
-  posto: '07',
-}
-
 export const relogio = {
   hora: '11:27:00',
   data: 'Domingo, 15 de novembro',
