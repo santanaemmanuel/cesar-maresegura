@@ -1,6 +1,6 @@
 # Dicionário de dados: `dados_praias.json`
 
-O arquivo é gerado por `coleta_dados_praias.py` e regravado por inteiro a cada chamada de `atualizar_dados()`. Um valor `null` significa que a fonte não forneceu aquele dado.
+O arquivo é gerado por `coleta_dados_praias.py` e regravado por inteiro a cada chamada de `atualizar_dados()`. Ele não vai para o git; o `dados_praias.exemplo.json` mostra um exemplo real de saída. Um valor `null` significa que a fonte não forneceu aquele dado.
 
 ## 1. Estrutura geral
 
