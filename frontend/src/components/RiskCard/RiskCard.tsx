@@ -6,7 +6,7 @@ import styles from './RiskCard.module.css'
 
 // Cor, nome e mensagem de cada situação.
 const visual = {
-  BAIXO: { tema: styles.baixo, titulo: 'BAIXO', texto: 'Condições favoráveis. Respeite a sinalização local.' },
+  BAIXO: { tema: styles.baixo, titulo: 'BAIXO', texto: 'Risco baixo não é risco zero. Observe o mar e respeite a sinalização.' },
   MODERADO: { tema: styles.moderado, titulo: 'MODERADO', texto: 'Entre só depois de observar o mar e a sinalização.' },
   ALTO: { tema: styles.alto, titulo: 'ALTO', texto: 'Evite entrar no mar. Siga os guarda-vidas.' },
   conectando: { tema: styles.semDados, titulo: 'CONECTANDO…', texto: 'Buscando as condições do mar na placa.' },
@@ -44,7 +44,8 @@ export default function RiskCard({ risco, conexao = 'online', trecho, doTotem, d
       <p className={clsx(styles.nivel, v.titulo.length > 8 && styles.nivelLongo)}>{v.titulo}</p>
       <p className={styles.mensagem}>{v.texto}</p>
       <p className={styles.nota}>
-        {demonstracao ? 'Risco de demonstração neste trecho.' : 'Classificação indicativa: siga sempre os guarda-vidas.'}
+        {demonstracao && 'Risco de demonstração neste trecho. '}
+        Nenhum trecho do mar é 100% seguro: siga sempre os guarda-vidas.
       </p>
     </section>
   )

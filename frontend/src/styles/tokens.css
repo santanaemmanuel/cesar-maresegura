@@ -12,7 +12,9 @@
   --azul-nevoa: #d6ebf6;
   --sol: #f5b700;
 
-  --risco-baixo: #1b7f47;
+  /* Nunca verde: o totem não pode passar a ideia de que o mar está seguro.
+     BAIXO é um azul informativo; MODERADO e ALTO seguem as lâmpadas. */
+  --risco-baixo: #23709e;
   --risco-moderado: #f5b700;
   --risco-alto: #c8102e;
   --risco-sem-dados: #5b6b75;

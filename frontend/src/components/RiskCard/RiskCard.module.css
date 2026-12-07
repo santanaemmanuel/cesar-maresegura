@@ -1,4 +1,5 @@
-/* cores de cada nível: o painel inteiro usa --cor e --texto */
+/* cores de cada nível: o painel inteiro usa --cor e --texto.
+   Nenhum nível é verde: risco baixo não é mar seguro. */
 .baixo {
   --cor: var(--risco-baixo);
   --texto: #ffffff;
