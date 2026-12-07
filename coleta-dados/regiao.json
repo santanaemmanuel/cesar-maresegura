@@ -1,5 +1,5 @@
 {
-  "_como_usar": "Para levar o totem para outra praia, edite este arquivo: os pontos de coleta e a lista de locais. O script não precisa mudar.",
+  "_como_usar": "Para levar o totem para outra praia, edite este arquivo: os pontos de coleta e a lista de locais. O script não precisa mudar. \"apelido\" é o nome curto que o painel mostra no mapa da orla (opcional).",
   "nome": "Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)",
   "pontos_coleta": {
     "meteorologia": {
@@ -25,6 +25,7 @@
   "locais": [
     {
       "nome": "Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)",
+      "apelido": "1º e 2º Jardim",
       "praia": "Boa Viagem",
       "municipio": "Recife",
       "status": "Mar aberto / alto risco (banho desaconselhado)",
@@ -34,6 +35,7 @@
     },
     {
       "nome": "Postos 6 a 8 (Padaria Boa Viagem)",
+      "apelido": "Postos 6 a 8",
       "praia": "Boa Viagem",
       "municipio": "Recife",
       "status": "Piscinas naturais na maré baixa",
@@ -43,6 +45,7 @@
     },
     {
       "nome": "Quiosques 25 a 31 (Trecho Central)",
+      "apelido": "Quiosques 25-31",
       "praia": "Boa Viagem",
       "municipio": "Recife",
       "status": "Piscinas naturais na maré baixa",
@@ -52,6 +55,7 @@
     },
     {
       "nome": "Pracinha de Boa Viagem (Quiosques 36-37)",
+      "apelido": "Pracinha",
       "praia": "Boa Viagem",
       "municipio": "Recife",
       "status": "Arrecifes largos / Piscinas naturais",
@@ -61,6 +65,7 @@
     },
     {
       "nome": "Postos 14 e 15 (Trecho Sul)",
+      "apelido": "Postos 14 e 15",
       "praia": "Boa Viagem",
       "municipio": "Recife",
       "status": "Limite sul da barreira de arrecifes",
@@ -70,6 +75,7 @@
     },
     {
       "nome": "Hotel Barramares (Divisa Recife/Jaboatão)",
+      "apelido": "Barramares",
       "praia": "Piedade",
       "municipio": "Jaboatão dos Guararapes",
       "status": "Início norte da área 100% interditada",
@@ -79,6 +85,7 @@
     },
     {
       "nome": "Igrejinha de Piedade",
+      "apelido": "Igrejinha",
       "praia": "Piedade",
       "municipio": "Jaboatão dos Guararapes",
       "status": "Fim sul da área 100% interditada",
@@ -88,6 +95,7 @@
     },
     {
       "nome": "Sul da Igrejinha (sentido Candeias)",
+      "apelido": "Sul da Igrejinha",
       "praia": "Piedade",
       "municipio": "Jaboatão dos Guararapes",
       "status": "Sem proibição legal, com placas de alerta (banho desaconselhado na maré alta)",

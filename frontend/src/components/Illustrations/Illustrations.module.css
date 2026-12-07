@@ -1,0 +1,19 @@
+/* o desenho ocupa toda a caixa que o quadro reservar para ele */
+.cheio {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* régua do índice UV: 11 barrinhas, acesas até o valor atual */
+.uv {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 0.1875rem;
+  width: 100%;
+  height: 100%;
+}
+
+.uv span {
+  border-radius: 0.1875rem;
+}

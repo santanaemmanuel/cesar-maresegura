@@ -1,0 +1,118 @@
+.quadro {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 0.125rem solid var(--linha);
+  border-radius: 0.5rem;
+  background: var(--fundo);
+}
+
+.rotulo {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.valor {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.valor span {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.detalhe {
+  font-size: 0.9375rem;
+  color: var(--apagado);
+}
+
+/* desenho ao lado do número */
+.desenho {
+  flex: none;
+  width: 4.875rem;
+  height: 4.875rem;
+}
+
+/* desenho largo embaixo do número (ondas, maré) */
+.faixa .linha,
+.regua .linha {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.faixa .desenho {
+  width: 100%;
+  height: auto;
+  flex: 1;
+  min-height: 2.5rem;
+  max-height: 4.375rem;
+}
+
+/* régua baixa embaixo do número (UV) */
+.regua .desenho {
+  width: 100%;
+  height: 1.375rem;
+}
+
+/* tela em pé: quadros mais compactos e todo desenho ao lado do número */
+@media (orientation: portrait) {
+  .quadro {
+    padding: 0.5rem 0.75rem;
+    gap: 0.125rem;
+  }
+
+  .rotulo {
+    font-size: 1rem;
+  }
+
+  .valor {
+    font-size: 2.125rem;
+  }
+
+  .valor span {
+    font-size: 1rem;
+  }
+
+  .detalhe {
+    font-size: 0.875rem;
+  }
+
+  .desenho {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .faixa .linha {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .faixa .desenho {
+    flex: none;
+    width: 6.5rem;
+    height: 2.75rem;
+    min-height: 0;
+  }
+
+  .regua .desenho {
+    height: 0.875rem;
+  }
+}

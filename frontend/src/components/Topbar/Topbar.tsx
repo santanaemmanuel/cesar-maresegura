@@ -1,43 +1,25 @@
 import { relogio } from '../../mocks/painel'
-import type { Trecho } from '../../services/trechos'
+import { NOME_REGIAO } from '../../services/trechos'
 import styles from './Topbar.module.css'
 
-type TopbarProps = {
-  trecho: Trecho // trecho que a tela está mostrando
-  doTotem: boolean // true = é o trecho onde o totem está
-}
+// "Boa Viagem e Piedade (Recife e ...)" -> "Boa Viagem e Piedade"
+const regiao = NOME_REGIAO.replace(/\s*\(.*\)\s*$/, '')
 
-export default function Topbar({ trecho, doTotem }: TopbarProps) {
+// Barra do topo: marca, região e relógio.
+export default function Topbar() {
   return (
-    <header className={styles.topbar}>
-      <div className={styles.brand}>
-        <div className={styles.brandMark} aria-hidden="true">⛱️</div>
-        <div>
-          <h1>Maré Segura</h1>
-          <p>Informação que protege · SRT</p>
-        </div>
+    <header className={styles.topo}>
+      <svg className={styles.marca} viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#fff" />
+        <path d="M6 23c3.5 0 3.5-4 7-4s3.5 4 7 4 3.5-4 7-4 3.5 4 7 4" fill="none" stroke="var(--azul)" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+      <div className={styles.titulo}>
+        <h1>Maré Segura</h1>
+        <p>Monitoramento costeiro · {regiao}</p>
       </div>
-
-      <div className={styles.place}>
-        <div className={doTotem ? styles.eyebrow : styles.eyebrowOutro}>
-          {doTotem ? 'Monitoramento costeiro' : 'Vendo outro trecho · HOME volta'}
-        </div>
-        <h2>{trecho.titulo}</h2>
-        <p>
-          {trecho.praia} · {trecho.municipio}
-          {trecho.detalhe && <> &nbsp;|&nbsp; {trecho.detalhe}</>}
-        </p>
-      </div>
-
-      <div className={styles.topRight}>
-        <div className={styles.postBadge}>
-          <small>Trecho</small>
-          <strong>{String(trecho.indice + 1).padStart(2, '0')}</strong>
-        </div>
-        <div className={styles.clock}>
-          <strong>{relogio.hora}</strong>
-          <small>{relogio.data}</small>
-        </div>
+      <div className={styles.relogio}>
+        <strong>{relogio.hora}</strong>
+        <span>{relogio.data}</span>
       </div>
     </header>
   )

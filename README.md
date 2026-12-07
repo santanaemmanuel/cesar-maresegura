@@ -54,16 +54,18 @@ $env:ESP32_URL="http://172.26.64.90"; npm run dev
 
 ## Navegação no totem
 
-O carrossel de baixo mostra os trechos da orla (lidos de `coleta-dados/regiao.json`).
+O **mapa da orla**, no rodapé, mostra os trechos de norte a sul, cada um na cor do seu risco (lidos de `coleta-dados/regiao.json`; o nome curto de cada trecho é o campo `apelido`).
 
 | Botão da placa | No PC (teclado) | O que faz |
 | --- | --- | --- |
-| ESQUERDA / DIREITA | ← / → | Move o destaque no carrossel |
+| ESQUERDA / DIREITA | ← / → | Move o destaque no mapa da orla |
 | SELECT | Enter | Abre na tela o trecho destacado |
 | HOME | Home ou Esc | Volta para o trecho do totem |
 | — | — | Depois de 20 s sem uso, a tela volta sozinha para o trecho do totem |
 
-Também dá para tocar ou clicar direto num trecho do carrossel.
+Também dá para tocar ou clicar direto num trecho do mapa.
+
+**Tela:** o layout se ajusta sozinho ao tamanho e à orientação do monitor (deitado: risco ao lado das condições; em pé: tudo empilhado). Usa só fontes do sistema e desenhos em SVG, sem imagens, para ficar leve na ESP32.
 
 - **Trecho do totem e tempo de volta:** em `frontend/src/config.ts` (`TRECHO_DO_TOTEM` e `VOLTAR_AO_INICIO_APOS_MS`).
 - **Como os botões chegam na tela:** a placa abre um canal de eventos na **porta 81** (`/eventos`); a tela recebe cada botão na hora. Não precisa instalar nenhuma biblioteca no Arduino IDE.

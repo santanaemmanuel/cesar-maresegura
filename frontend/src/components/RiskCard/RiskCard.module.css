@@ -1,256 +1,139 @@
-/* ---------------------------------------------------------------
-   Temas por nível de risco.
-   O card inteiro usa estas variáveis; para mudar a cor de um nível,
-   mexa só aqui.
-   --------------------------------------------------------------- */
-.temaModerado {
-  --risco-rgb: 255, 181, 45;
-  --risco-brilho-rgb: 255, 174, 38;
-  --risco-fundo: rgba(47, 44, 28, .93);
-  --orb-1: #ffe68d;
-  --orb-2: #ffbf36;
-  --orb-3: #e48a12;
-  --orb-4: #9b5309;
-  --orb-brilho-1: rgba(255, 180, 39, .9);
-  --orb-brilho-2: rgba(255, 164, 22, .34);
-  --orb-sombra: rgba(111, 52, 0, .28);
-  --risco-rotulo: #ffd77d;
-  --risco-titulo: #fff1c6;
-  --risco-nota: #e8d6ad;
-  --risco-nota-destaque: #ffe09b;
+/* cores de cada nível: o painel inteiro usa --cor e --texto.
+   Nenhum nível é verde: risco baixo não é mar seguro. */
+.baixo {
+  --cor: var(--risco-baixo);
+  --texto: #ffffff;
 }
 
-.temaAlto {
-  --risco-rgb: 255, 89, 99;
-  --risco-brilho-rgb: 255, 80, 90;
-  --risco-fundo: rgba(52, 26, 32, .93);
-  --orb-1: #ffc2c6;
-  --orb-2: #ff6b74;
-  --orb-3: #d93442;
-  --orb-4: #7d1019;
-  --orb-brilho-1: rgba(255, 89, 99, .9);
-  --orb-brilho-2: rgba(255, 60, 75, .34);
-  --orb-sombra: rgba(100, 0, 10, .3);
-  --risco-rotulo: #ff9ea4;
-  --risco-titulo: #ffe3e5;
-  --risco-nota: #f0c9cc;
-  --risco-nota-destaque: #ffb3b8;
+.moderado {
+  --cor: var(--risco-moderado);
+  --texto: #14110a;
 }
 
-.temaBaixo {
-  --risco-rgb: 66, 221, 160;
-  --risco-brilho-rgb: 60, 210, 150;
-  --risco-fundo: rgba(22, 48, 42, .93);
-  --orb-1: #c8ffe6;
-  --orb-2: #5ee8b0;
-  --orb-3: #23b07a;
-  --orb-4: #0d5c3e;
-  --orb-brilho-1: rgba(66, 221, 160, .75);
-  --orb-brilho-2: rgba(40, 200, 140, .3);
-  --orb-sombra: rgba(0, 60, 35, .28);
-  --risco-rotulo: #8ff0c6;
-  --risco-titulo: #e2fff2;
-  --risco-nota: #c4e8d8;
-  --risco-nota-destaque: #9ff3cf;
+.alto {
+  --cor: var(--risco-alto);
+  --texto: #ffffff;
 }
 
-/* conectando ou sem conexão: neutro, sem cor de risco */
-.temaSemDados {
-  --risco-rgb: 145, 178, 196;
-  --risco-brilho-rgb: 145, 178, 196;
-  --risco-fundo: rgba(30, 42, 52, .93);
-  --orb-1: #e5eef3;
-  --orb-2: #a9bfcc;
-  --orb-3: #6d8797;
-  --orb-4: #34485a;
-  --orb-brilho-1: rgba(145, 178, 196, .35);
-  --orb-brilho-2: rgba(145, 178, 196, .12);
-  --orb-sombra: rgba(10, 20, 30, .3);
-  --risco-rotulo: #b8cdd8;
-  --risco-titulo: #e8f1f6;
-  --risco-nota: #c9d6dd;
-  --risco-nota-destaque: #e1eaef;
+.semDados {
+  --cor: var(--risco-sem-dados);
+  --texto: #ffffff;
 }
 
-.riskCard {
-  background: radial-gradient(ellipse at 50% 28%, rgba(var(--risco-brilho-rgb), .12), transparent 48%), linear-gradient(150deg, var(--risco-fundo), rgba(7, 30, 47, .97) 70%);
-  border-color: rgba(var(--risco-rgb), .28);
-  transition: border-color .4s;
-}
-
-.state {
+.painel {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 21px 0 18px;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.75rem 2rem;
+  background: var(--cor);
+  color: var(--texto);
+  transition: background-color 0.3s;
 }
 
-.orb {
-  width: 78px;
-  height: 78px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, var(--orb-1) 0%, var(--orb-2) 37%, var(--orb-3) 76%, var(--orb-4) 100%);
-  box-shadow: 0 0 15px var(--orb-brilho-1), 0 0 45px var(--orb-brilho-2), inset -7px -8px 12px var(--orb-sombra);
+/* aviso quando a tela mostra outro trecho: cores invertidas */
+.aviso {
+  align-self: flex-start;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--texto);
+  color: var(--cor);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
-.state small {
-  display: block;
-  color: var(--risco-rotulo);
-  font-size: 12px;
-  font-weight: 850;
-  letter-spacing: .16em;
+.nome {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-.state strong {
-  display: block;
-  margin: 3px 0;
-  color: var(--risco-titulo);
-  font-size: 35px;
-  line-height: 1.05;
-  letter-spacing: .02em;
+.local {
+  font-size: 1.0625rem;
 }
 
-.state span {
-  display: block;
-  color: #c3d4dc;
-  font-size: 12px;
-  line-height: 1.45;
+.tipo {
+  font-size: 0.9375rem;
+  opacity: 0.9;
 }
 
-.legend {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-  margin: 19px 0;
-}
-
-.level {
-  padding: 10px 5px;
-  text-align: center;
-  border: 1px solid rgba(255, 255, 255, .08);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, .025);
-  color: #7896a7;
-  font-size: 10px;
-  font-weight: 850;
-  letter-spacing: .06em;
-}
-
-/* bolinha colorida antes do nome do nível */
-.level::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--dot);
-  box-shadow: 0 0 8px var(--dot);
-}
-
-.high {
-  --dot: var(--red);
-}
-
-.mid {
-  --dot: var(--orange);
-}
-
-.low {
-  --dot: var(--green);
-}
-
-.active {
-  color: #fff;
-  border-color: rgba(var(--risco-rgb), .52);
-  background: rgba(var(--risco-rgb), .1);
-  box-shadow: 0 0 18px rgba(var(--risco-rgb), .07);
-}
-
-.note {
-  padding: 12px 13px;
-  border-radius: 10px;
-  background: rgba(var(--risco-rgb), .075);
-  border: 1px solid rgba(var(--risco-rgb), .17);
-  color: var(--risco-nota);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.note b {
-  color: var(--risco-nota-destaque);
-}
-
-.guard {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 15px;
-  color: #a8c6d5;
-  font-size: 11px;
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 9px var(--green);
-}
-
-.safetyPoints {
-  display: grid;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.safetyPoint {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  color: #c5dce7;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.check {
-  width: 18px;
-  height: 18px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: rgba(63, 217, 158, .13);
-  color: #6fe4b5;
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.emergencyRow {
-  display: flex;
-  gap: 9px;
-  margin-top: 13px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.emergency {
+.espaco {
   flex: 1;
-  min-width: 0;
-  padding: 9px 10px;
-  border-radius: 8px;
-  background: rgba(5, 31, 50, .65);
 }
 
-.emergency small {
-  display: block;
-  color: #91b4c5;
-  font-size: 9px;
+.rotulo {
+  font-size: 1.375rem;
+  font-weight: 600;
 }
 
-.emergency b {
-  display: block;
-  margin-top: 2px;
-  font-size: 20px;
+.nivel {
+  font-size: 4.75rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.09rem;
+}
+
+/* "SEM CONEXÃO" e "CONECTANDO…" são mais longos */
+.nivelLongo {
+  font-size: 3.25rem;
+}
+
+.mensagem {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.nota {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+@media (orientation: portrait) {
+  .painel {
+    padding: 1.25rem 1.375rem;
+    gap: 0.25rem;
+  }
+
+  .nome {
+    font-size: 1.3125rem;
+  }
+
+  .local,
+  .tipo {
+    font-size: 0.875rem;
+  }
+
+  .espaco {
+    flex: none;
+    height: 0.5rem;
+  }
+
+  .rotulo {
+    font-size: 1.1875rem;
+  }
+
+  .nivel {
+    font-size: 4.375rem;
+  }
+
+  .nivelLongo {
+    font-size: 3rem;
+  }
+
+  .mensagem {
+    font-size: 1.1875rem;
+  }
+
+  .nota {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel {
+    transition: none;
+  }
 }

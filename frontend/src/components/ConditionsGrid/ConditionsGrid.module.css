@@ -1,0 +1,19 @@
+/* 6 quadros: 3 x 2 com a tela deitada, 2 x 3 com a tela em pé */
+.grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+  padding: 1.25rem 1.5rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (orientation: portrait) {
+  .grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+    padding: 0.875rem 1.25rem;
+  }
+}

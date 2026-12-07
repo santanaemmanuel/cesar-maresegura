@@ -1,41 +1,67 @@
-.grid {
-  position: relative;
-  z-index: 1;
+/* Tela deitada:            Tela em pé:
+   ┌────────┬──────────┐    ┌──────────┐
+   │ risco  │ condições│    │  risco   │
+   ├────────┴─────┬────┤    │condições │
+   │ mapa da orla │ SOS│    │  orla    │
+   └──────────────┴────┘    │   SOS    │
+                            └──────────┘ */
+
+.principal {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  grid-template-rows: minmax(0, 1.14fr) minmax(0, .86fr);
-  gap: 18px;
+  display: flex;
 }
 
-/* posição de cada card na grade */
-.risk {
-  grid-column: 1 / -1;
-  grid-row: 1;
+.risco {
+  flex: none;
+  width: 31.25rem;
 }
 
-.tide {
-  grid-column: 1;
-  grid-row: 2;
+.condicoes {
+  flex: 1;
 }
 
-.weather {
-  grid-column: 2;
-  grid-row: 2;
+.rodape {
+  flex: none;
+  height: 9.375rem;
+  display: flex;
+  gap: 1.75rem;
+  padding: 0.75rem 2rem 0.875rem;
+  border-top: 0.125rem solid var(--linha);
 }
 
-.sun {
-  grid-column: 3;
-  grid-row: 2;
+.orla {
+  flex: 1;
 }
 
-.moon {
-  grid-column: 4;
-  grid-row: 2;
+.emergencia {
+  flex: none;
+  width: 15rem;
 }
 
-.nearby {
-  grid-column: 1 / -1;
-  grid-row: 3;
+@media (orientation: portrait) {
+  .principal {
+    flex-direction: column;
+  }
+
+  .risco {
+    width: auto;
+  }
+
+  .rodape {
+    height: auto;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .orla {
+    padding: 0.25rem 1.25rem 0.75rem;
+  }
+
+  .emergencia {
+    width: auto;
+    height: 3.5rem;
+  }
 }

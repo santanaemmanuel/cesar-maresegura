@@ -3,24 +3,28 @@
 }
 
 html,
-body {
+body,
+#root {
   margin: 0;
   width: 100%;
   height: 100%;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--ice);
-  background: var(--bg);
 }
 
+/* Fontes do próprio sistema: nada é baixado da internet nem servido pela ESP32. */
 body {
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 10% 0%, rgba(25, 128, 167, .2), transparent 35%),
-    radial-gradient(ellipse at 100% 100%, rgba(8, 91, 128, .17), transparent 38%),
-    linear-gradient(135deg, #020b13 0%, #071b2b 52%, #03111c 100%);
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 button {
   font: inherit;
   color: inherit;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
 }

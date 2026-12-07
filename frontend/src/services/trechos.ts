@@ -8,6 +8,7 @@ export type Trecho = {
   nome: string // nome completo, igual ao regiao.json
   titulo: string // parte do nome antes dos parênteses
   detalhe: string // texto entre parênteses (ex.: "Quiosques 36-37"), ou ''
+  apelido: string // nome curto para o mapa da orla (campo "apelido" do regiao.json, ou o título)
   praia: string
   municipio: string
   status: string
@@ -29,6 +30,7 @@ export const TRECHOS: Trecho[] = regiao.locais.map((local, indice) => {
     nome: local.nome,
     titulo,
     detalhe,
+    apelido: (local as { apelido?: string }).apelido ?? titulo,
     praia: local.praia,
     municipio: local.municipio,
     status: local.status,
