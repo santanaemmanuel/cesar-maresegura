@@ -98,8 +98,10 @@
   font-weight: 700;
 }
 
-.trecho:focus-visible {
-  outline: 0.1875rem solid var(--azul-claro);
+/* o destaque do trecho é o do próprio mapa (setas/SELECT da placa),
+   não o contorno de foco do navegador */
+.trecho:focus {
+  outline: none;
 }
 
 /* tela em pé: só os números, sem nomes */

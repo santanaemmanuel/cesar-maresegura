@@ -40,7 +40,7 @@ export default function ConditionsGrid({ dados, className }: { dados: Condicoes;
         rotulo="Vento"
         valor={numero(vento.velocidadeKmh)}
         unidade="km/h"
-        detalhe={`Do ${nomeDirecao(vento.direcaoGraus)} · rajadas de ${numero(vento.rajadaKmh)}`}
+        detalhe={`Do ${nomeDirecao(vento.direcaoGraus)} · rajadas de ${numero(vento.rajadaKmh)}\u00a0km/h`}
         desenho={<WindRose direcaoGraus={vento.direcaoGraus} />}
       />
       <ConditionTile

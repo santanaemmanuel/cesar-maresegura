@@ -34,7 +34,11 @@ export default function CoastMap({ trechos, foco, selecionado, indiceTotem, risc
                 className={clsx(styles.trecho, i === foco && styles.foco, i === selecionado && styles.aberto)}
                 aria-current={i === selecionado ? 'true' : undefined}
                 aria-label={`Trecho ${i + 1}, ${t.nome}, risco ${nivel ?? 'sem dados'}`}
-                onClick={() => onEscolher(i)}
+                onClick={(evento) => {
+                  onEscolher(i)
+                  // o destaque que vale é o do mapa (foco/aberto), não o foco do navegador
+                  evento.currentTarget.blur()
+                }}
               >
                 <span className={styles.aqui}>{i === indiceTotem ? '▼ aqui' : ''}</span>
                 <span className={styles.faixa} data-nivel={nivel ?? 'SEM_DADOS'} />
