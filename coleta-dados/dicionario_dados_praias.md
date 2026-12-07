@@ -67,6 +67,7 @@ Os oito locais ficam em uma faixa de cerca de 9 km, menor que a grade dos modelo
 - `pontos_coleta`: coordenadas de onde buscar clima, maré e ondas da nova região;
 - `locais`: os trechos da nova praia, com `status` e `arrecifes` de cada um;
 - `nomes_cemit_por_extenso`: apelidos usados pelo CEMIT (pode ficar `{}`).
+- `apelido` (em cada local, opcional): nome curto que o painel do totem mostra no mapa da orla. Não vai para o `dados_praias.json`.
 
 O formato do `dados_praias.json` não muda. O histórico do CEMIT só cobre praias de Pernambuco com registro de incidentes; em outros lugares os totais vêm `0`.
 

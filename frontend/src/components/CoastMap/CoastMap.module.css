@@ -1,0 +1,122 @@
+.orla {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.cabeca {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1rem;
+  color: var(--apagado);
+}
+
+.cabeca strong {
+  color: var(--tinta);
+}
+
+.lista {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trecho {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0 0.25rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  cursor: pointer;
+}
+
+/* "▼ aqui" em cima do trecho do totem */
+.aqui {
+  height: 1rem;
+  font-size: 0.875rem;
+  line-height: 1rem;
+  color: var(--azul);
+  font-weight: 700;
+}
+
+/* faixa colorida com o risco do trecho */
+.faixa {
+  width: 100%;
+  height: 1.625rem;
+  background: var(--risco-sem-dados);
+}
+
+.faixa[data-nivel="BAIXO"] {
+  background: var(--risco-baixo);
+}
+
+.faixa[data-nivel="MODERADO"] {
+  background: var(--risco-moderado);
+}
+
+.faixa[data-nivel="ALTO"] {
+  background: var(--risco-alto);
+}
+
+.numero {
+  min-width: 1.75rem;
+  padding: 0.0625rem 0.25rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nome {
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--apagado);
+}
+
+/* trecho em foco (ESQUERDA/DIREITA): contorno escuro na faixa */
+.foco .faixa {
+  outline: 0.1875rem solid var(--tinta);
+  outline-offset: 0.125rem;
+}
+
+/* trecho aberto na tela: número em destaque */
+.aberto .numero {
+  background: var(--azul);
+  color: #fff;
+}
+
+.aberto .nome {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.trecho:focus-visible {
+  outline: 0.1875rem solid var(--azul-claro);
+}
+
+/* tela em pé: só os números, sem nomes */
+@media (orientation: portrait) {
+  .cabeca {
+    font-size: 0.9375rem;
+  }
+
+  .dica {
+    display: none;
+  }
+
+  .faixa {
+    height: 1.375rem;
+  }
+
+  .nome {
+    display: none;
+  }
+}
