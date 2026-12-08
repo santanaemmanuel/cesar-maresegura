@@ -1,21 +1,21 @@
 {
-  "atualizado_em": "2026-12-06T18:32:26-03:00",
-  "data": "06/12/2026",
-  "hora": "18:32:26",
+  "atualizado_em": "2026-12-07T22:08:20-03:00",
+  "data": "07/12/2026",
+  "hora": "22:08:20",
   "regiao": "Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)",
   "fuso_horario": "America/Recife",
   "dados_validos_em": {
-    "meteorologia": "2026-12-06T18:30",
-    "marinha": "2026-12-06T18:30"
+    "meteorologia": "2026-12-07T22:00",
+    "marinha": "2026-12-07T22:00"
   },
-  "fonte": "Open-Meteo (Forecast API e Marine API)",
-  "atribuicao": "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)",
+  "fonte": "Open-Meteo (Forecast API e Marine API); maré: Marinha do Brasil (DHN) - Tábuas das Marés",
+  "atribuicao": "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0) · Maré: Marinha do Brasil (DHN)",
   "criterio_historico": "Incidentes do CEMIT atribuídos ao local de referência mais próximo dentro da mesma praia.",
   "geral": {
     "temperatura": {
-      "atual_c": 27.2,
-      "sensacao_termica_c": 30.6,
-      "umidade_relativa_pct": 77
+      "atual_c": 27.4,
+      "sensacao_termica_c": 30.3,
+      "umidade_relativa_pct": 74
     },
     "incidencia_solar": {
       "indice_uv": 0.0,
@@ -23,38 +23,41 @@
       "e_dia": false
     },
     "vento": {
-      "velocidade_kmh": 12.8,
-      "rajada_kmh": 31.7,
-      "direcao_graus": 141
+      "velocidade_kmh": 14.4,
+      "rajada_kmh": 28.4,
+      "direcao_graus": 110
     },
     "altura_mare": {
-      "altura_m": -0.41,
-      "referencia": "nível médio do mar (MSL)",
-      "tendencia": "descendo",
+      "altura_m": 0.48,
+      "acima_do_nivel_medio_m": -0.8,
+      "referencia": "zero da tábua da Marinha (nível médio: 1.28 m)",
+      "tendencia": "subindo",
       "proxima_preamar": {
-        "hora": "07/12/2026 02:00",
-        "altura_m": 0.99
+        "hora": "08/12/2026 03:12",
+        "altura_m": 2.11
       },
       "proxima_baixa_mar": {
-        "hora": "06/12/2026 20:00",
-        "altura_m": -0.63
+        "hora": "08/12/2026 09:21",
+        "altura_m": 0.48
       },
-      "ponto_coleta": "Porto do Recife"
+      "ponto_coleta": "Porto do Recife",
+      "fonte": "Marinha do Brasil (DHN) - Tábuas das Marés",
+      "tabua_valida_ate": "31/12/2026"
     },
     "onda": {
-      "altura_m": 1.12,
-      "direcao_graus": 120,
-      "periodo_s": 6.55,
+      "altura_m": 1.36,
+      "direcao_graus": 137,
+      "periodo_s": 8.25,
       "ponto_coleta": "Mar aberto ao largo de Boa Viagem e Piedade"
     },
     "precipitacao": {
       "atual_mm": 0.0,
-      "acumulado_24h_mm": 3.7
+      "acumulado_24h_mm": 7.7
     },
     "fase_lua": {
-      "fase": "Lua Minguante",
-      "idade_dias": 27.0,
-      "iluminacao_pct": 7.2
+      "fase": "Lua Nova",
+      "idade_dias": 28.1,
+      "iluminacao_pct": 2.2
     }
   },
   "locais": [

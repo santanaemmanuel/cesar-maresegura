@@ -8,7 +8,9 @@ com cada incidente atribuído ao local de referência mais próximo da mesma pra
 
 Estratégia de coleta do clima, em apenas 2 requisições:
   - Meteorologia ....... ponto único central (Pracinha de Boa Viagem)
-  - Maré ............... Porto do Recife
+  - Maré ............... tábua de marés da Marinha (Porto do Recife), que já
+                         vem no projeto (veja tabua_mare.py); sem tábua para a
+                         data, usa o Open-Meteo no mesmo ponto
   - Ondas .............. mar aberto ao largo da orla (um ponto só: a grade do
                          modelo é maior que a orla inteira e não enxerga os arrecifes)
 
@@ -35,6 +37,7 @@ URL_TEMPO = "https://api.open-meteo.com/v1/forecast"
 URL_MARINHA = "https://marine-api.open-meteo.com/v1/marine"
 # Crédito exigido pela licença do Open-Meteo (CC BY 4.0): mostre junto dos dados.
 ATRIBUICAO = "Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)"
+ATRIBUICAO_MARE = "Maré: Marinha do Brasil (DHN)"
 
 URL_INCIDENTES = ("https://services7.arcgis.com/2hg1sXlIgVFco4nc/arcgis/rest/services/"
                   "CEMIT_Incidentes/FeatureServer/0/query")
@@ -46,6 +49,9 @@ REGIAO = json.loads(ARQUIVO_REGIAO.read_text(encoding="utf-8"))
 
 PONTO_METEOROLOGIA = REGIAO["pontos_coleta"]["meteorologia"]
 PONTO_MARE = REGIAO["pontos_coleta"]["mare"]
+# Tábuas de marés da Marinha (uma por ano), geradas pelo tabua_mare.py.
+TABUAS = [json.loads((PASTA / t).read_text(encoding="utf-8"))
+          for t in PONTO_MARE.get("tabuas", [])]
 # Um ponto só para as ondas: os trechos de uma mesma orla caem na mesma célula
 # do modelo. A diferença entre eles vem das características de cada local
 # (arrecifes, interdição) e do histórico de incidentes.
@@ -123,8 +129,62 @@ def _chuva_24h(tempo):
     return round(total, 2)
 
 
-def _resumo_mare(mare):
-    """Altura atual, tendência e próximas preamar/baixa-mar (resolução horária)."""
+def _eventos_da_tabua():
+    """Todas as marés altas e baixas das tábuas, em ordem: (hora, altura_m)."""
+    eventos = sorted((datetime.fromisoformat(h), a)
+                     for t in TABUAS for h, a in t["eventos"])
+    resultado = []
+    for i, (h, a) in enumerate(eventos):
+        vizinhos = [eventos[j][1] for j in (i - 1, i + 1) if 0 <= j < len(eventos)]
+        resultado.append((h, a, "alta" if a > max(vizinhos) else "baixa"))
+    return resultado
+
+
+def _resumo_mare_tabua(agora):
+    """Maré pela tábua da Marinha, ou None se a tábua não cobre este momento.
+
+    Entre uma maré alta e uma baixa a altura é estimada pela regra do cosseno,
+    a mesma usada para ler a tábua à mão.
+    """
+    agora = agora.replace(tzinfo=None, second=0, microsecond=0)
+    eventos = _eventos_da_tabua()
+    for i in range(len(eventos) - 1):
+        (h1, a1, _), (h2, a2, tipo2) = eventos[i], eventos[i + 1]
+        if h1 <= agora < h2:
+            break
+    else:
+        return None
+
+    fracao = (agora - h1) / (h2 - h1)
+    altura = a1 + (a2 - a1) * (1 - math.cos(math.pi * fracao)) / 2
+    tabua = next(t for t in TABUAS if t["ano"] == h1.year)
+    proximas = {}
+    for h, a, tipo in eventos[i + 1:i + 3]:
+        proximas["proxima_preamar" if tipo == "alta" else "proxima_baixa_mar"] = {
+            "hora": h.strftime("%d/%m/%Y %H:%M"), "altura_m": a}
+    return {
+        "altura_m": round(altura, 2),
+        "acima_do_nivel_medio_m": round(altura - tabua["nivel_medio_m"], 2),
+        "referencia": f"zero da tábua da Marinha (nível médio: {tabua['nivel_medio_m']} m)",
+        "tendencia": "subindo" if tipo2 == "alta" else "descendo",
+        "proxima_preamar": proximas.get("proxima_preamar"),
+        "proxima_baixa_mar": proximas.get("proxima_baixa_mar"),
+        "ponto_coleta": tabua["porto"],
+        "fonte": tabua["fonte"],
+        "tabua_valida_ate": eventos[-1][0].strftime("%d/%m/%Y"),
+    }
+
+
+def _resumo_mare_open_meteo(mare):
+    """Maré pelo Open-Meteo (resolução horária), para quando não há tábua.
+
+    O Open-Meteo mede a partir do nível médio do mar (a maré baixa fica
+    negativa). Com "ajuste_open_meteo" no regiao.json, os valores são levados
+    para a referência da tábua do porto; sem ele ficam no nível médio.
+    """
+    ajuste = PONTO_MARE.get("ajuste_open_meteo") or {}
+    soma = ajuste.get("altura_m", 0)
+    atraso = timedelta(minutes=ajuste.get("atraso_min", 0))
     agora = datetime.fromisoformat(mare["current"]["time"])
     horas = [datetime.fromisoformat(h) for h in mare["hourly"]["time"]]
     alturas = mare["hourly"]["sea_level_height_msl"]
@@ -144,16 +204,33 @@ def _resumo_mare(mare):
             tipo = "proxima_baixa_mar"
         else:
             continue
-        proximas.setdefault(tipo, {"hora": horas[i].strftime("%d/%m/%Y %H:%M"),
-                                   "altura_m": alturas[i]})
+        proximas.setdefault(tipo, {"hora": (horas[i] + atraso).strftime("%d/%m/%Y %H:%M"),
+                                   "altura_m": round(alturas[i] + soma, 2)})
+    # O modelo adianta a maré em relação à tábua: a altura de agora é a do
+    # modelo "atraso" minutos antes, interpolada entre as horas vizinhas.
+    nivel_medio = mare["current"]["sea_level_height_msl"]
+    momento = agora - atraso
+    for h1, h2, a1, a2 in zip(horas, horas[1:], alturas, alturas[1:]):
+        if h1 <= momento <= h2 and None not in (a1, a2):
+            nivel_medio = round(a1 + (a2 - a1) * ((momento - h1) / (h2 - h1)), 2)
+            break
     return {
-        "altura_m": mare["current"]["sea_level_height_msl"],
-        "referencia": "nível médio do mar (MSL)",
+        "altura_m": round(nivel_medio + soma, 2),
+        "acima_do_nivel_medio_m": nivel_medio,
+        "referencia": ("aproximação da tábua do porto (Open-Meteo ajustado)" if ajuste
+                       else "nível médio do mar (MSL)"),
         "tendencia": tendencia,
         "proxima_preamar": proximas.get("proxima_preamar"),
         "proxima_baixa_mar": proximas.get("proxima_baixa_mar"),
         "ponto_coleta": PONTO_MARE["nome"],
+        "fonte": "Open-Meteo (Marine API)",
+        "tabua_valida_ate": None,
     }
+
+
+def _resumo_mare(mare, agora):
+    """Altura atual, tendência e próximas preamar/baixa-mar."""
+    return _resumo_mare_tabua(agora) or _resumo_mare_open_meteo(mare)
 
 
 def buscar_incidentes():
@@ -244,7 +321,7 @@ def atualizar_dados(caminho=ARQUIVO_SAIDA):
     agora = datetime.now(tz=fuso)
     atual = tempo["current"]
     lua = fase_da_lua(agora)
-    mare = _resumo_mare(marinha["mare"])
+    mare = _resumo_mare(marinha["mare"], agora)
     chuva_24h = _chuva_24h(tempo)
     onda = marinha["onda"]["current"]
 
@@ -301,8 +378,9 @@ def atualizar_dados(caminho=ARQUIVO_SAIDA):
             "meteorologia": atual["time"],
             "marinha": marinha["mare"]["current"]["time"],
         },
-        "fonte": "Open-Meteo (Forecast API e Marine API)",
-        "atribuicao": ATRIBUICAO,
+        "fonte": "Open-Meteo (Forecast API e Marine API)"
+                 + (f"; maré: {mare['fonte']}" if mare["tabua_valida_ate"] else ""),
+        "atribuicao": ATRIBUICAO + (f" · {ATRIBUICAO_MARE}" if mare["tabua_valida_ate"] else ""),
         "criterio_historico": "Incidentes do CEMIT atribuídos ao local de referência "
                               "mais próximo dentro da mesma praia.",
         "geral": geral,
@@ -316,8 +394,14 @@ if __name__ == "__main__":
     dados = atualizar_dados()
     geral = dados["geral"]
     print(f"{ARQUIVO_SAIDA.name} atualizado em {dados['atualizado_em']}")
-    print(f"Geral: {geral['temperatura']['atual_c']} °C, maré {geral['altura_mare']['altura_m']} m, "
-          f"onda {geral['onda']['altura_m']} m")
+    mare = geral["altura_mare"]
+    print(f"Geral: {geral['temperatura']['atual_c']} °C, maré {mare['altura_m']} m "
+          f"({mare['tendencia']}, fonte: {mare['fonte']}), onda {geral['onda']['altura_m']} m")
+    if not mare["tabua_valida_ate"]:
+        print("Aviso: sem tábua de marés para hoje; usando o Open-Meteo. Veja tabua_mare.py.")
+    elif (datetime.strptime(mare["tabua_valida_ate"], "%d/%m/%Y") - datetime.now()).days < 30:
+        print(f"Aviso: a tábua de marés acaba em {mare['tabua_valida_ate']}; "
+              "baixe a do próximo ano e rode tabua_mare.py.")
     for item in dados["locais"]:
         hist = item["historico_acidente"] or {}
         total = hist.get("total_incidentes", "?")
