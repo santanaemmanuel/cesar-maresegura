@@ -320,6 +320,7 @@ if __name__ == "__main__":
           f"onda {geral['onda']['altura_m']} m")
     for item in dados["locais"]:
         hist = item["historico_acidente"] or {}
+        total = hist.get("total_incidentes", "?")
         print(f"- {item['nome']} ({item['praia']}): "
               f"{'com arrecifes' if item['arrecifes'] else 'mar aberto'}, "
-              f"{hist.get('total_incidentes', '?')} incidentes")
+              f"{total} {'incidente' if total == 1 else 'incidentes'}")
