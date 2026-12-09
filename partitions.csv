@@ -1,0 +1,17 @@
+# Divisão da memória flash (4 MB) da placa do Maré Segura.
+# O Upload e o "Upload LittleFS" usam este arquivo sozinhos, por estar na
+# pasta do projeto. No menu Tools > Partition Scheme, escolha também
+# "No OTA (2MB APP/2MB SPIFFS)": é a mesma divisão, e assim o IDE sabe que
+# o programa pode ter até 2 MB (senão ele para em 1,25 MB).
+#
+# Em relação ao padrão do IDE: sem a cópia reserva do programa para
+# atualizar pelo Wi-Fi (OTA), que o projeto não usa. Com isso:
+#   programa (app0): 1,25 MB -> 2 MB
+#   arquivos (spiffs, usado pelo LittleFS): 1,37 MB -> 1,9 MB
+#
+# Name,   Type, SubType, Offset,  Size, Flags
+nvs,      data, nvs,     0x9000,  0x5000,
+otadata,  data, ota,     0xe000,  0x2000,
+app0,     app,  ota_0,   0x10000, 0x200000,
+spiffs,   data, spiffs,  0x210000,0x1E0000,
+coredump, data, coredump,0x3F0000,0x10000,

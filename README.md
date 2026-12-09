@@ -12,6 +12,7 @@ cesar-maresegura/
 ├── condicoes.h            ← placa busca hora, tempo, ondas e maré sozinha
 ├── mare.h                 ← cálculo da maré pela tábua (C++ puro)
 ├── vigia.h                ← Wi-Fi que reconecta sozinho e reinício se travar
+├── partitions.csv         ← divisão da memória da placa (2 MB de programa)
 ├── secrets.example.h      ← modelo das credenciais do Wi-Fi
 ├── secrets.h              ← suas credenciais (NÃO vai para o git)
 ├── coleta-dados/          ← script Python que coleta clima, maré, ondas e acidentes
@@ -37,6 +38,7 @@ cesar-maresegura/
 
 1. **Wi-Fi:** copie `secrets.example.h` para `secrets.h` e preencha com a sua rede (2.4 GHz, com internet).
 2. **Biblioteca da placa:** no Arduino IDE, abra o **Library Manager** (`Ctrl+Shift+I`), procure **ArduinoJson** (de Benoit Blanchon) e clique em **Install**.
+   **Memória da placa:** em **Tools > Partition Scheme**, escolha **No OTA (2MB APP/2MB SPIFFS)**. É a mesma divisão do `partitions.csv` do projeto; sem isso o IDE limita o programa a 1,25 MB.
 3. **Node.js:** instale o [Node.js](https://nodejs.org) (versão LTS).
 4. **Dependências do frontend:**
    ```powershell
@@ -104,7 +106,10 @@ Onde buscar o tempo, as ondas e a maré vem do `coleta-dados/regiao.json`: o `np
 
 ### Quando algo dá errado
 
-A placa foi feita para ficar dias ligada sem ninguém mexer:
+A placa foi feita para ficar dias ligada sem ninguém mexer.
+
+**Conexão segura:** a placa confere o certificado do Open-Meteo com a lista de autoridades que já vem nela. Se alguém na rede se passar pelo site, ela recusa a resposta: os dados param de atualizar e a tela avisa, em vez de mostrar um mar mais calmo do que o real.
+
 
 | Situação | O que acontece |
 | --- | --- |
@@ -173,4 +178,4 @@ A placa não usa o `dados_praias.json`: ela busca os mesmos dados sozinha (veja 
 | -------------------- | ------------------------------------- |
 | `cesar-maresegura.ino`, `condicoes.h`, `mare.h` ou `vigia.h` | Upload |
 | algo em `frontend/`, o `regiao.json`, uma tábua ou o `historico_incidentes.json` | `npm run build` + Upload LittleFS |
-| os dois | os três passos |
+| os dois (ou o `partitions.csv`) | os três passos |

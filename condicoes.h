@@ -144,7 +144,11 @@ String coordenadas(const Ponto& p) {
 
 bool baixarJson(const String& url, JsonDocument& doc) {
   WiFiClientSecure cliente;
-  cliente.setInsecure();  // não confere o certificado: são dados públicos de tempo
+  // Confere o certificado do site com a lista de autoridades que já vem na
+  // placa (a mesma do Firefox). Se alguém na rede se passar pelo Open-Meteo,
+  // a placa recusa a resposta: os dados param de atualizar e a tela avisa,
+  // em vez de mostrar um mar mais calmo do que o real.
+  cliente.useBuiltinCACertBundle();
   HTTPClient http;
   http.setConnectTimeout(10000);
   http.setTimeout(10000);
@@ -158,6 +162,11 @@ bool baixarJson(const String& url, JsonDocument& doc) {
     if (erro) Serial.printf("Open-Meteo: JSON invalido (%s)\n", erro.c_str());
   } else {
     Serial.printf("Open-Meteo: erro %d (%s)\n", codigo, http.errorToString(codigo).c_str());
+    char erroTls[100];
+    if (cliente.lastError(erroTls, sizeof(erroTls)) != 0) {
+      // Ex.: certificado recusado. Aparece aqui para facilitar o diagnóstico.
+      Serial.printf("  conexao segura: %s\n", erroTls);
+    }
   }
   http.end();
   return ok;
