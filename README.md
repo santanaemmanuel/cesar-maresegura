@@ -73,7 +73,7 @@ Também dá para tocar ou clicar direto num trecho do mapa.
 
 ## Coletando os dados das praias
 
-O script em `coleta-dados/` consulta o Open-Meteo (tempo, maré e ondas) e a camada pública de incidentes do CEMIT, e gera `coleta-dados/dados_praias.json` com um registro para cada um dos 8 locais de referência de Boa Viagem e Piedade.
+O script em `coleta-dados/` consulta o Open-Meteo (tempo e ondas), a tábua de marés da Marinha e a camada pública de incidentes do CEMIT, e gera `coleta-dados/dados_praias.json` com um registro para cada um dos 8 locais de referência de Boa Viagem e Piedade.
 
 Precisa do [Python 3](https://www.python.org) e de internet:
 
@@ -85,7 +85,21 @@ python coleta_dados_praias.py
 
 Para levar o totem para outra praia, edite `coleta-dados/regiao.json` (pontos de coleta e lista de trechos); o script não muda.
 
-Os dados do Open-Meteo são livres para uso não comercial, mas a licença (CC BY 4.0) exige crédito: quando o painel passar a mostrá-los, ele deve exibir o texto do campo `atribuicao` do JSON.
+Os dados do Open-Meteo são livres para uso não comercial, mas a licença (CC BY 4.0) exige crédito: quando o painel passar a mostrá-los, ele deve exibir o texto do campo `atribuicao` do JSON (que também credita a Marinha pela maré).
+
+### Tábua de marés (uma vez por ano)
+
+A maré vem da tábua oficial da Marinha, já convertida em `coleta-dados/tabuas/`. Ela vale só para o ano dela; o script avisa quando falta menos de um mês para acabar. Para gerar a do ano seguinte:
+
+1. Baixe o PDF do porto (Porto do Recife) no site do Centro de Hidrografia da Marinha ([marinha.mil.br/chm](https://www.marinha.mil.br/chm), seção Tábuas das Marés). O site não aceita download automático.
+2. Converta (o PDF não precisa ir para o git):
+   ```powershell
+   cd coleta-dados
+   python tabua_mare.py "C:\caminho\dorquivo.pdf"
+   ```
+3. Acrescente o arquivo gerado em `tabuas` no `regiao.json`, por exemplo `"tabuas/porto-do-recife-2027.json"`.
+
+Sem tábua para a data, o script usa a maré do Open-Meteo com o ajuste de `ajuste_open_meteo` (`regiao.json`), medido comparando os dois: o modelo marca 1,13 m a menos e adianta a maré em ~37 min.
 
 O `dados_praias.json` gerado fica só no seu computador (está no `.gitignore`), para não dar conflito quando várias pessoas rodam o script. Para ver o formato sem rodar nada, abra o `dados_praias.exemplo.json`.
 

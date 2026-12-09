@@ -41,8 +41,8 @@ O que é igual para todos os locais aparece **uma vez só**, no bloco `geral`. E
 | `fuso_horario` | texto | `America/Recife` | Fuso horário detectado pela API a partir das coordenadas. |
 | `dados_validos_em.meteorologia` | texto (ISO 8601) | `2026-11-11T14:30` | Horário a que os dados de tempo se referem. O modelo atualiza a cada 15 minutos, então pode ser um pouco anterior a `atualizado_em`. |
 | `dados_validos_em.marinha` | texto (ISO 8601) | `2026-11-11T14:30` | O mesmo, para os dados de maré e ondas. |
-| `fonte` | texto | `Open-Meteo (Forecast API e Marine API)` | Origem dos dados de clima, maré e ondas. |
-| `atribuicao` | texto | `Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0)` | Crédito exigido pela licença do Open-Meteo. **Toda tela que mostrar estes dados deve exibir este texto.** |
+| `fonte` | texto | `Open-Meteo (Forecast API e Marine API); maré: Marinha do Brasil (DHN) - Tábuas das Marés` | Origem dos dados. A parte da maré só aparece quando ela vem da tábua da Marinha. |
+| `atribuicao` | texto | `Dados meteorológicos e marinhos: Open-Meteo.com (CC BY 4.0) · Maré: Marinha do Brasil (DHN)` | Créditos das fontes (a licença do Open-Meteo exige o dele). **Toda tela que mostrar estes dados deve exibir este texto.** |
 | `criterio_historico` | texto | — | Regra usada para distribuir os incidentes do CEMIT entre os locais (ver seção 5.2). |
 | `geral` | objeto | — | Condições iguais para todos os locais (seção 4). |
 | `locais` | lista | — | Um objeto por local de referência (seção 5). São 8, sempre na mesma ordem, de norte a sul: os 6 da tabela do guia de trechos, mais `Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)` e `Sul da Igrejinha (sentido Candeias)`. |
@@ -99,16 +99,21 @@ O formato do `dados_praias.json` não muda. O histórico do CEMIT só cobre prai
 
 ### 4.4 `altura_mare`
 
+A maré vem da **tábua de marés da Marinha** do porto mais próximo (`tabuas` no `regiao.json`), a mesma que guarda-vidas e pescadores usam. Ela mede a partir do zero da tábua, então os valores nunca ficam negativos. Se não houver tábua para a data (por exemplo, virou o ano e a nova ainda não foi gerada), a maré vem do Open-Meteo; veja `fonte` e `referencia`.
+
 | Chave | Tipo / unidade | Exemplo | Significado |
 | :--- | :--- | :--- | :--- |
-| `altura_m` | m | `0.65` | Altura atual do mar em relação ao nível médio. |
-| `referencia` | texto | `nível médio do mar (MSL)` | Referência da altura. Não é a mesma da tábua de marés da Marinha, que mede a partir do nível mais baixo; por isso aqui a maré baixa aparece negativa. |
-| `tendencia` | texto | `subindo` ou `descendo` | Sentido da maré na próxima hora. |
-| `proxima_preamar.hora` | texto | `11/11/2026 16:00` | Horário da próxima maré alta. A precisão é de 1 hora. |
-| `proxima_preamar.altura_m` | m | `0.99` | Altura prevista nessa maré alta. |
-| `proxima_baixa_mar.hora` | texto | `11/11/2026 23:00` | Horário da próxima maré baixa. A precisão é de 1 hora. |
-| `proxima_baixa_mar.altura_m` | m | `-0.71` | Altura prevista nessa maré baixa. |
-| `ponto_coleta` | texto | `Porto do Recife` | Ponto usado para consultar a maré. |
+| `altura_m` | m | `0.48` | Altura atual da maré. Com a tábua, é estimada entre a maré alta e a baixa pela regra do cosseno. |
+| `acima_do_nivel_medio_m` | m | `-0.80` | Quanto a maré está acima (positivo) ou abaixo (negativo) do nível médio do mar. Serve para comparar regiões com tábuas diferentes. |
+| `referencia` | texto | `zero da tábua da Marinha (nível médio: 1.28 m)` | De onde a altura é medida. Sem tábua: `aproximação da tábua do porto (Open-Meteo ajustado)` ou, sem `ajuste_open_meteo`, `nível médio do mar (MSL)` (aí a maré baixa fica negativa). |
+| `tendencia` | texto | `subindo` ou `descendo` | Sentido da maré agora. |
+| `proxima_preamar.hora` | texto | `08/12/2026 03:12` | Horário da próxima maré alta. Com a tábua é exato; com o Open-Meteo a precisão é de 1 hora. |
+| `proxima_preamar.altura_m` | m | `2.11` | Altura prevista nessa maré alta. |
+| `proxima_baixa_mar.hora` | texto | `08/12/2026 09:21` | Horário da próxima maré baixa. |
+| `proxima_baixa_mar.altura_m` | m | `0.48` | Altura prevista nessa maré baixa. |
+| `ponto_coleta` | texto | `Porto do Recife` | Porto da tábua (ou ponto consultado no Open-Meteo). |
+| `fonte` | texto | `Marinha do Brasil (DHN) - Tábuas das Marés` | `Open-Meteo (Marine API)` quando não há tábua. |
+| `tabua_valida_ate` | texto | `31/12/2026` | Último dia coberto pela tábua; `null` quando a maré veio do Open-Meteo. |
 
 ### 4.5 `onda`
 

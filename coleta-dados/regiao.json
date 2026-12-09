@@ -1,5 +1,5 @@
 {
-  "_como_usar": "Para levar o totem para outra praia, edite este arquivo: os pontos de coleta e a lista de locais. O script não precisa mudar. \"apelido\" é o nome curto que o painel mostra no mapa da orla (opcional).",
+  "_como_usar": "Para levar o totem para outra praia, edite este arquivo: os pontos de coleta e a lista de locais. O script não precisa mudar. \"apelido\" é o nome curto que o painel mostra no mapa da orla (opcional). Em \"mare\", \"tabuas\" lista as tábuas da Marinha do porto mais próximo, geradas pelo tabua_mare.py (uma por ano); fora delas a maré vem do Open-Meteo, e \"ajuste_open_meteo\" (opcional) aproxima esses valores da tábua do porto.",
   "nome": "Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)",
   "pontos_coleta": {
     "meteorologia": {
@@ -10,7 +10,9 @@
     "mare": {
       "nome": "Porto do Recife",
       "latitude": -8.055,
-      "longitude": -34.87
+      "longitude": -34.87,
+      "tabuas": ["tabuas/porto-do-recife-2026.json"],
+      "ajuste_open_meteo": { "altura_m": 1.13, "atraso_min": 37 }
     },
     "onda": {
       "nome": "Mar aberto ao largo de Boa Viagem e Piedade",
