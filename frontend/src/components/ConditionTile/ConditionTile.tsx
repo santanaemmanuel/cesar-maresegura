@@ -6,7 +6,7 @@ type ConditionTileProps = {
   rotulo: string
   valor: string
   unidade?: string
-  detalhe: string
+  detalhe: ReactNode
   desenho: ReactNode
   // onde fica o desenho na tela deitada:
   // 'lado' (ao lado do número), 'faixa' (faixa larga embaixo) ou 'regua' (régua baixa embaixo)

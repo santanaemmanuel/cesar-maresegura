@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { gzipSync } from 'node:zlib'
-import { readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 // Endereço da placa na rede. Usado só no `npm run dev`:
@@ -38,8 +38,49 @@ function gzipParaEsp32(): Plugin {
   }
 }
 
+// Arquivos que a PLACA lê (não a tela), em data/placa/:
+//   config.json: pontos de coleta do regiao.json (onde buscar tempo, ondas e maré)
+//   mare.txt:    marés das tábuas da Marinha, uma por linha: "<hora UTC em s> <altura em cm>"
+// Assim a placa acompanha o regiao.json e as tábuas sem mudar o código dela.
+const COLETA_DIR = resolve(import.meta.dirname, '../coleta-dados')
+
+type Ponto = { latitude: number; longitude: number }
+type Tabua = { fuso_utc: string; nivel_medio_m: number; eventos: [string, number][] }
+
+function arquivosDaPlaca(): Plugin {
+  return {
+    name: 'arquivos-da-placa',
+    apply: 'build',
+    closeBundle() {
+      const regiao = JSON.parse(readFileSync(join(COLETA_DIR, 'regiao.json'), 'utf-8'))
+      const { meteorologia, onda, mare } = regiao.pontos_coleta as Record<string, Ponto & Record<string, unknown>>
+      const ponto = (p: Ponto) => ({ latitude: p.latitude, longitude: p.longitude })
+      const ajuste = (mare.ajuste_open_meteo ?? {}) as { altura_m?: number; atraso_min?: number }
+      const config = {
+        meteorologia: ponto(meteorologia),
+        onda: ponto(onda),
+        mare: { ...ponto(mare), ajuste_m: ajuste.altura_m ?? 0, atraso_min: ajuste.atraso_min ?? 0 },
+      }
+
+      const tabuas = ((mare.tabuas ?? []) as string[]).map(
+        (arquivo) => JSON.parse(readFileSync(join(COLETA_DIR, arquivo), 'utf-8')) as Tabua,
+      )
+      const linhas = tabuas
+        .flatMap((t) => t.eventos.map(([hora, m]) => [Date.parse(`${hora}:00${t.fuso_utc}`) / 1000, Math.round(m * 100)]))
+        .sort((a, b) => a[0] - b[0])
+        .map(([s, cm]) => `${s} ${cm}`)
+      const nivelMedio = tabuas.at(-1)?.nivel_medio_m ?? 0
+
+      const pasta = join(DATA_DIR, 'placa')
+      mkdirSync(pasta, { recursive: true })
+      writeFileSync(join(pasta, 'config.json'), JSON.stringify(config))
+      writeFileSync(join(pasta, 'mare.txt'), [`nivel_medio_m ${nivelMedio}`, ...linhas, ''].join('\n'))
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), gzipParaEsp32()],
+  plugins: [react(), gzipParaEsp32(), arquivosDaPlaca()],
   build: {
     outDir: DATA_DIR,
     emptyOutDir: true,

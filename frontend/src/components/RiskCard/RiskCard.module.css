@@ -57,6 +57,12 @@
   opacity: 0.9;
 }
 
+/* histórico de incidentes do trecho (CEMIT) */
+.historico {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
 .espaco {
   flex: 1;
 }
@@ -101,7 +107,8 @@
   }
 
   .local,
-  .tipo {
+  .tipo,
+  .historico {
     font-size: 0.875rem;
   }
 

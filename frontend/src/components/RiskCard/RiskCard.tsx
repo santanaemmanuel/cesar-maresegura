@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import type { NivelRisco } from '../../services/api'
 import type { Conexao } from '../../hooks/useStatus'
 import type { Trecho } from '../../services/trechos'
+import { textoHistorico } from '../../services/historico'
 import styles from './RiskCard.module.css'
 
 // Cor, nome e mensagem de cada situação.
@@ -25,6 +26,7 @@ type RiskCardProps = {
 // Painel grande com o risco do trecho aberto, na cor do nível.
 export default function RiskCard({ risco, conexao = 'online', trecho, doTotem, demonstracao = false, className }: RiskCardProps) {
   const v = risco ? visual[risco] : visual[conexao === 'conectando' ? 'conectando' : 'offline']
+  const historico = textoHistorico(trecho.nome)
   const local = [trecho.detalhe, `Trecho ${String(trecho.indice + 1).padStart(2, '0')}`, doTotem && 'você está aqui']
     .filter(Boolean)
     .join(' · ')
@@ -37,6 +39,7 @@ export default function RiskCard({ risco, conexao = 'online', trecho, doTotem, d
       <p className={styles.tipo}>
         {trecho.arrecifes ? 'Com arrecifes' : 'Mar aberto'} · {trecho.status}
       </p>
+      {historico && <p className={styles.historico}>{historico} (CEMIT)</p>}
 
       <div className={styles.espaco} />
 

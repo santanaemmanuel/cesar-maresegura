@@ -1,0 +1,102 @@
+{
+  "fonte": "CEMIT - Comitê Estadual de Monitoramento de Incidentes com Tubarões (PE)",
+  "criterio": "Incidentes atribuídos ao local de referência mais próximo dentro da mesma praia.",
+  "locais": {
+    "Primeiro e Segundo Jardim de Boa Viagem (Trecho Norte)": {
+      "total_incidentes": 5,
+      "ultimo_incidente": {
+        "data": "21/05/2006",
+        "local": "Segundo Jardim de Boa Viagem"
+      },
+      "total_incidentes_praia": 25,
+      "ultimo_incidente_praia": {
+        "data": "01/06/2026",
+        "local": "Em frente ao Quiosque 19"
+      }
+    },
+    "Postos 6 a 8 (Padaria Boa Viagem)": {
+      "total_incidentes": 12,
+      "ultimo_incidente": {
+        "data": "01/06/2026",
+        "local": "Em frente ao Quiosque 19"
+      },
+      "total_incidentes_praia": 25,
+      "ultimo_incidente_praia": {
+        "data": "01/06/2026",
+        "local": "Em frente ao Quiosque 19"
+      }
+    },
+    "Quiosques 25 a 31 (Trecho Central)": {
+      "total_incidentes": 1,
+      "ultimo_incidente": {
+        "data": "04/10/1998",
+        "local": "Hotel Grand Mercure"
+      },
+      "total_incidentes_praia": 25,
+      "ultimo_incidente_praia": {
+        "data": "01/06/2026",
+        "local": "Em frente ao Quiosque 19"
+      }
+    },
+    "Pracinha de Boa Viagem (Quiosques 36-37)": {
+      "total_incidentes": 6,
+      "ultimo_incidente": {
+        "data": "22/07/2013",
+        "local": "Em frente ao Edifiio Anabella, n 4772"
+      },
+      "total_incidentes_praia": 25,
+      "ultimo_incidente_praia": {
+        "data": "01/06/2026",
+        "local": "Em frente ao Quiosque 19"
+      }
+    },
+    "Postos 14 e 15 (Trecho Sul)": {
+      "total_incidentes": 1,
+      "ultimo_incidente": {
+        "data": "23/09/2012",
+        "local": "Próximo ao Edificio El Greco n 6500"
+      },
+      "total_incidentes_praia": 25,
+      "ultimo_incidente_praia": {
+        "data": "01/06/2026",
+        "local": "Em frente ao Quiosque 19"
+      }
+    },
+    "Hotel Barramares (Divisa Recife/Jaboatão)": {
+      "total_incidentes": 3,
+      "ultimo_incidente": {
+        "data": "22/05/2004",
+        "local": "Proximo ao Hospital da Aeronautica"
+      },
+      "total_incidentes_praia": 24,
+      "ultimo_incidente_praia": {
+        "data": "31/05/2026",
+        "local": "Praia de Piedade"
+      }
+    },
+    "Igrejinha de Piedade": {
+      "total_incidentes": 16,
+      "ultimo_incidente": {
+        "data": "05/03/2023",
+        "local": "Igreja de Piedade"
+      },
+      "total_incidentes_praia": 24,
+      "ultimo_incidente_praia": {
+        "data": "31/05/2026",
+        "local": "Praia de Piedade"
+      }
+    },
+    "Sul da Igrejinha (sentido Candeias)": {
+      "total_incidentes": 5,
+      "ultimo_incidente": {
+        "data": "31/05/2026",
+        "local": "Praia de Piedade"
+      },
+      "total_incidentes_praia": 24,
+      "ultimo_incidente_praia": {
+        "data": "31/05/2026",
+        "local": "Praia de Piedade"
+      }
+    }
+  }
+}

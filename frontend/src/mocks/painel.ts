@@ -1,13 +1,6 @@
 import type { NivelRisco } from '../services/api'
-import type { Condicoes } from '../components/ConditionsGrid/ConditionsGrid'
 
-// Dados de demonstração do painel.
-// Cada bloco aqui vai ser trocado por dados reais (API da placa ou serviços externos).
-
-export const relogio = {
-  hora: '12:13',
-  data: 'quarta, 2 de dezembro',
-}
+// Dados de demonstração do painel: só o que ainda não vem da placa.
 
 // Risco de demonstração dos outros trechos, até a API de risco existir.
 // O trecho do totem NÃO usa este valor: o risco dele vem da placa (/api/status).
@@ -21,16 +14,4 @@ export const riscoDemonstracao: Record<string, NivelRisco> = {
   'Hotel Barramares (Divisa Recife/Jaboatão)': 'ALTO',
   'Igrejinha de Piedade': 'ALTO',
   'Sul da Igrejinha (sentido Candeias)': 'MODERADO',
-}
-
-// Condições de demonstração, no formato do bloco "geral" do dados_praias.json.
-// Valores reais coletados em 02/12/2026, 12:13 (Open-Meteo), até a placa buscar os dados sozinha.
-export const condicoes: Condicoes = {
-  agora: '12:13',
-  ondas: { alturaM: 1.24, periodoS: 7.55 },
-  vento: { velocidadeKmh: 17.3, rajadaKmh: 42.1, direcaoGraus: 118 },
-  mare: { tendencia: 'descendo', proximaAlta: '23:00', proximaBaixa: '17:00' },
-  tempo: { condicao: 'parcial', temperaturaC: 29.6, sensacaoC: 34.4 },
-  uv: 7.45,
-  lua: { fase: 'Quarto minguante', iluminacaoPct: 43.9, minguante: true },
 }

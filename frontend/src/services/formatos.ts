@@ -5,12 +5,6 @@ export function numero(valor: number, casas = 0): string {
   return valor.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
 }
 
-// "17:00" -> 17 ; "12:13" -> 12.2166...
-export function horaEmNumero(hora: string): number {
-  const [h, m] = hora.split(':').map(Number)
-  return h + (m || 0) / 60
-}
-
 const DIRECOES = [
   'norte', 'norte-nordeste', 'nordeste', 'leste-nordeste',
   'leste', 'leste-sudeste', 'sudeste', 'sul-sudeste',
@@ -30,4 +24,16 @@ export function nivelUv(indice: number): string {
   if (indice < 8) return 'alto'
   if (indice < 11) return 'muito alto'
   return 'extremo'
+}
+
+// Date -> "16:02" (horário do aparelho que mostra a tela)
+export function horaCurta(momento: Date): string {
+  return momento.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+}
+
+// Date -> "quarta, 9 de dezembro"
+export function dataPorExtenso(momento: Date): string {
+  const semana = momento.toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')
+  const dia = momento.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+  return `${semana}, ${dia}`
 }

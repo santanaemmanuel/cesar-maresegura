@@ -47,5 +47,6 @@ export function useStatus() {
   return {
     risco: conexao === 'online' ? status?.risco ?? null : null,
     conexao,
+    agora: status?.agora || null, // hora da placa em segundos (null = não sincronizada)
   }
 }
