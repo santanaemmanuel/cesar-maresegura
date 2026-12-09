@@ -2,7 +2,12 @@
 // Placa: ESP32 DevKit V1 (30 pinos)
 // Abra o Monitor Serial em 115200.
 //
-// - Servidor web: entrega o painel (pasta data) e a API /api/status
+// - Servidor web: entrega o painel (pasta data) e a API da placa:
+//     /api/status  risco e hora (a tela pergunta a cada segundo)
+//     /api/painel  tempo, ondas e maré (condicoes.h)
+// - Condições: a placa busca sozinha, sem o notebook: hora (NTP),
+//   tempo e ondas (Open-Meteo, a cada 15 min) e maré (tábua da Marinha).
+//   Precisa da biblioteca ArduinoJson (Library Manager).
 // - Lâmpadas: mostram o risco do posto deste totem
 //     MODERADO = amarela, ALTO = vermelha, BAIXO = apagadas
 // - Risco: virá de uma API. Enquanto ela não existe, dá para simular
@@ -14,6 +19,7 @@
 #include <WebServer.h>
 #include <ESPmDNS.h>
 #include <LittleFS.h>
+#include "condicoes.h"
 
 // As credenciais do Wi-Fi ficam em secrets.h, que NÃO vai para o git.
 // Se ele não existir, copie secrets.example.h para secrets.h e preencha.
@@ -94,7 +100,12 @@ void lerComandoSerial() {
       return;
     }
   }
-  Serial.println("Comando desconhecido. Use: BAIXO, MODERADO ou ALTO");
+  // PAINEL: mostra no Monitor Serial o mesmo JSON que a tela recebe.
+  if (comando == "PAINEL") {
+    Serial.println(jsonPainel());
+    return;
+  }
+  Serial.println("Comando desconhecido. Use: BAIXO, MODERADO, ALTO ou PAINEL");
 }
 
 void configurarPinos() {
@@ -221,10 +232,18 @@ void handleRoot() {
 }
 
 // A "API" da placa: devolve um JSON
+// agora = hora certa em segundos (UTC); 0 enquanto a placa não sincronizou.
 void handleStatus() {
   String json = "{\"uptime\":" + String(millis() / 1000) +
-                ",\"risco\":\"" + String(NOMES_RISCO[risco]) + "\"}";
+                ",\"risco\":\"" + String(NOMES_RISCO[risco]) + "\"" +
+                ",\"agora\":" + String((long long)(horaCerta() ? time(nullptr) : 0)) + "}";
   server.send(200, "application/json", json);
+}
+
+// Tempo, ondas e maré (veja condicoes.h)
+void handlePainel() {
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", jsonPainel());
 }
 
 // ---------------------------------------------------------------
@@ -249,12 +268,17 @@ void setup() {
   }
   Serial.println("\nConectado! Acesse: http://" + WiFi.localIP().toString());
 
+  // Hora pela internet e busca das condições (tempo, ondas e maré).
+  iniciarRelogio();
+  iniciarCondicoes();
+
   if (MDNS.begin("esp32")) {
     Serial.println("Ou acesse: http://esp32.local");
   }
 
   server.on("/", handleRoot);
   server.on("/api/status", handleStatus);
+  server.on("/api/painel", handlePainel);
   // JS e CSS gerados pelo build do frontend (pasta data/assets, comprimidos em .gz).
   // O nome muda a cada build, então o navegador pode guardar em cache por 1 ano.
   server.serveStatic("/assets", LittleFS, "/assets", "max-age=31536000, immutable");
