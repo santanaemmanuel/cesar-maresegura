@@ -83,13 +83,12 @@ Também dá para tocar ou clicar direto num trecho do mapa.
 
 ## Como o risco é calculado
 
-A placa soma pontos de cada regra e o total define o nível. A fórmula está em `risco.h`, com todos os números no topo do arquivo.
+A placa soma pontos de cada regra e o total define o nível. A fórmula está em `risco.h`, com todos os números no topo do arquivo. As ondas aparecem na tela, mas não entram na conta.
 
 | Regra | Como funciona | Pontos |
 | --- | --- | --- |
 | **Maré** | Altura agora, na régua da tábua da Marinha. Abaixo de 0,8 m = baixa; de 0,8 a 1,3 m = média; acima de 1,3 m = alta | 0 / 4 / 7 |
-| **Arrecifes** | Só o trecho que tem arrecifes (`arrecifes` no `regiao.json`), e só com maré média ou alta. Com maré baixa os arrecifes formam piscinas protegidas; com a maré cheia a água passa por cima e as aberturas entre eles criam correntes | 4 ou 0 |
-| **Ondas** | Altura no mar aberto: menos de 1,5 m = 0; de 1,5 a 2 m = atenção; 2 m ou mais = perigo (sozinhas já dão ALTO) | 0 / 2 / 7 |
+| **Arrecifes** | Só o trecho que tem arrecifes (`arrecifes` no `regiao.json`), e só com maré média ou alta. Com maré baixa os arrecifes formam piscinas protegidas; com a maré cheia a água passa por cima e as aberturas entre eles criam correntes. Para somar sempre, troque `ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA` por `false` no `risco.h` | 4 ou 0 |
 | **Chuva** | Garoa, chuva, pancadas ou trovoada agora (código de tempo do Open-Meteo) | 2 ou 0 |
 | **Lua** | Lua nova ou cheia (4 fases, como no registro do CEMIT: cerca de 3,7 dias para cada lado) | 1 ou 0 |
 | **Horário** | Fora do horário de sol (antes das 6:00 ou depois das 16:30, hora local) | 1 ou 0 |
@@ -100,9 +99,9 @@ A placa soma pontos de cada regra e o total define o nível. A fórmula está em
 | de 4 a 6 | MODERADO |
 | 7 ou mais | ALTO |
 
-**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, ou tempo e ondas com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa.
+**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa.
 
-O risco de cada trecho depende do que é *do trecho* (só os arrecifes) e do que é *do momento* (maré, ondas, chuva, lua e horário, iguais para todos). As lâmpadas seguem o trecho do totem; o mapa da orla mostra os 8.
+O risco de cada trecho depende do que é *do trecho* (só os arrecifes) e do que é *do momento* (maré, chuva, lua e horário, iguais para todos). As lâmpadas seguem o trecho do totem; o mapa da orla mostra os 8.
 
 Para testar as lâmpadas, no Monitor Serial:
 

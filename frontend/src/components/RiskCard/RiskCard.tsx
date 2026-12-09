@@ -49,7 +49,7 @@ export default function RiskCard({ risco, conexao = 'online', trecho, doTotem, i
       <p className={styles.mensagem}>{v.texto}</p>
       <p className={styles.nota}>
         {teste && 'MODO DE TESTE: risco simulado. '}
-        {incompleto && 'Faltam dados do tempo ou do mar: o risco nunca fica abaixo de MODERADO. '}
+        {incompleto && 'Faltam dados do tempo ou da maré: o risco nunca fica abaixo de MODERADO. '}
         Nenhum trecho do mar é 100% seguro: siga sempre os guarda-vidas.
       </p>
     </section>

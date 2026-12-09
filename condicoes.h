@@ -281,7 +281,7 @@ SituacaoMare mareAgora(bool& daTabua) {
 // ---------------------------------------------------------------
 const long DADOS_VELHOS_APOS_S = 45 * 60;  // igual ao aviso da tela
 
-// Tempo e ondas com mais de 45 min contam como "sem dados".
+// O tempo (chuva) com mais de 45 min conta como "sem dados".
 ResultadoRisco calcularRiscoDoTrecho(int trecho) {
   EntradaRisco e;
   e.temHora = horaCerta();
@@ -297,10 +297,7 @@ ResultadoRisco calcularRiscoDoTrecho(int trecho) {
 
     xSemaphoreTake(trava, portMAX_DELAY);
     Clima c = clima;
-    Ondas o = ondas;
     xSemaphoreGive(trava);
-    e.temOndas = o.atualizado && e.agora - o.atualizado < DADOS_VELHOS_APOS_S;
-    e.ondasM = o.altura;
     e.temTempo = c.atualizado && e.agora - c.atualizado < DADOS_VELHOS_APOS_S;
     e.codigoTempo = c.codigoTempo;
   }

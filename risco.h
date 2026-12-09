@@ -13,7 +13,7 @@
 // ajustar a fórmula, mude só esses valores.
 //
 // BAIXO nunca quer dizer "mar seguro". E se faltar algum dado (sem hora
-// certa, ou tempo/ondas velhos), o resultado nunca fica abaixo de MODERADO.
+// certa, ou tempo velho), o resultado nunca fica abaixo de MODERADO.
 #pragma once
 
 #include <cmath>
@@ -34,16 +34,12 @@ constexpr int PONTOS_MARE_MEDIA = 4;
 constexpr int PONTOS_MARE_ALTA = 7;
 
 // --- Arrecifes ---
-// Só somam com maré média ou alta (a partir de MARE_BAIXA_ATE_M): com a maré
-// baixa os arrecifes formam piscinas protegidas; com a maré cheia a água
-// passa por cima e as aberturas entre eles criam correntes.
+// Com ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA = true, só somam a partir de
+// MARE_BAIXA_ATE_M: com a maré baixa os arrecifes formam piscinas protegidas;
+// com a maré cheia a água passa por cima e as aberturas entre eles criam
+// correntes. Com false, somam sempre (a regra original do grupo).
 constexpr int PONTOS_ARRECIFES = 4;
-
-// --- Ondas (altura em metros, no mar aberto) ---
-constexpr float ONDAS_ATENCAO_M = 1.5f;  // a partir daqui: PONTOS_ONDAS_ATENCAO
-constexpr float ONDAS_PERIGO_M = 2.0f;   // a partir daqui: PONTOS_ONDAS_PERIGO (sozinhas já dão ALTO)
-constexpr int PONTOS_ONDAS_ATENCAO = 2;
-constexpr int PONTOS_ONDAS_PERIGO = 7;
+constexpr bool ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA = true;
 
 // --- Chuva (código de tempo do Open-Meteo: garoa, chuva, pancadas, trovoada) ---
 constexpr int PONTOS_CHUVA = 2;
@@ -65,9 +61,6 @@ struct EntradaRisco {
   bool temMare = false;
   float mareM = 0;       // altura na régua da tábua
 
-  bool temOndas = false;
-  float ondasM = 0;
-
   bool temTempo = false;
   int codigoTempo = 0;   // código WMO do Open-Meteo
 
@@ -78,7 +71,6 @@ struct EntradaRisco {
 struct PontosRisco {
   int mare = 0;
   int arrecifes = 0;
-  int ondas = 0;
   int chuva = 0;
   int lua = 0;
   int horario = 0;
@@ -126,10 +118,7 @@ inline ResultadoRisco calcularRisco(const EntradaRisco& e) {
 
   if (e.temMare) {
     p.mare = e.mareM < MARE_BAIXA_ATE_M ? 0 : e.mareM <= MARE_MEDIA_ATE_M ? PONTOS_MARE_MEDIA : PONTOS_MARE_ALTA;
-    if (e.arrecifes && e.mareM >= MARE_BAIXA_ATE_M) p.arrecifes = PONTOS_ARRECIFES;
-  }
-  if (e.temOndas) {
-    p.ondas = e.ondasM >= ONDAS_PERIGO_M ? PONTOS_ONDAS_PERIGO : e.ondasM >= ONDAS_ATENCAO_M ? PONTOS_ONDAS_ATENCAO : 0;
+    if (e.arrecifes && (!ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA || e.mareM >= MARE_BAIXA_ATE_M)) p.arrecifes = PONTOS_ARRECIFES;
   }
   if (e.temTempo && choveNoCodigo(e.codigoTempo)) p.chuva = PONTOS_CHUVA;
   if (e.temHora) {
@@ -137,11 +126,11 @@ inline ResultadoRisco calcularRisco(const EntradaRisco& e) {
     if (foraDoHorarioDeSol(e.agora, e.fusoMin)) p.horario = PONTOS_FORA_DO_SOL;
   }
 
-  r.pontos = p.mare + p.arrecifes + p.ondas + p.chuva + p.lua + p.horario;
+  r.pontos = p.mare + p.arrecifes + p.chuva + p.lua + p.horario;
   r.nivel = r.pontos >= A_PARTIR_DE_ALTO ? ALTO : r.pontos >= A_PARTIR_DE_MODERADO ? MODERADO : BAIXO;
 
   // Sem algum dos dados, a conta pode estar subestimada: nunca passa de MODERADO para baixo.
-  r.completo = e.temHora && e.temMare && e.temOndas && e.temTempo;
+  r.completo = e.temHora && e.temMare && e.temTempo;
   if (!r.completo && r.nivel == BAIXO) r.nivel = MODERADO;
   return r;
 }
