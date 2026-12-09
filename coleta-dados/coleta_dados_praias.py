@@ -32,6 +32,8 @@ import requests
 
 PASTA = Path(__file__).resolve().parent
 ARQUIVO_SAIDA = PASTA / "dados_praias.json"
+# Histórico de incidentes por trecho: vai para o git e para o painel.
+ARQUIVO_HISTORICO = PASTA / "historico_incidentes.json"
 
 URL_TEMPO = "https://api.open-meteo.com/v1/forecast"
 URL_MARINHA = "https://marine-api.open-meteo.com/v1/marine"
@@ -290,17 +292,28 @@ def historico_por_local(incidentes):
     } for l in LOCAIS}
 
 
-def carregar_historico(caminho_saida):
-    """Histórico vindo do CEMIT; se o serviço falhar, reaproveita o último JSON gravado."""
+def carregar_historico():
+    """Histórico vindo do CEMIT, também gravado em historico_incidentes.json.
+
+    Esse arquivo vai para o git e para o painel (que mostra o histórico de cada
+    trecho sem precisar do notebook). Se o CEMIT falhar, reaproveita o arquivo.
+    """
     try:
-        return historico_por_local(buscar_incidentes())
+        historico = historico_por_local(buscar_incidentes())
     except Exception as erro:  # o histórico não deve derrubar a coleta do clima
         print(f"Aviso: histórico do CEMIT indisponível ({erro}); mantendo o anterior.")
         try:
-            anterior = json.loads(Path(caminho_saida).read_text(encoding="utf-8"))
-            return {l["nome"]: l["historico_acidente"] for l in anterior["locais"]}
+            anterior = json.loads(ARQUIVO_HISTORICO.read_text(encoding="utf-8"))
+            return {l["nome"]: anterior["locais"].get(l["nome"]) for l in LOCAIS}
         except (OSError, ValueError, KeyError):
             return {l["nome"]: None for l in LOCAIS}
+    # Sem data de atualização no arquivo: ele só muda no git quando o histórico muda.
+    _gravar_json(ARQUIVO_HISTORICO, {
+        "fonte": "CEMIT - Comitê Estadual de Monitoramento de Incidentes com Tubarões (PE)",
+        "criterio": "Incidentes atribuídos ao local de referência mais próximo dentro da mesma praia.",
+        "locais": historico,
+    })
+    return historico
 
 
 def _gravar_json(caminho, conteudo):
@@ -315,7 +328,7 @@ def atualizar_dados(caminho=ARQUIVO_SAIDA):
     """Puxa os dados das APIs, regrava o JSON e devolve o conteúdo gravado."""
     tempo = buscar_meteorologia()
     marinha = buscar_marinha()
-    historico = carregar_historico(caminho)
+    historico = carregar_historico()
 
     fuso = timezone(timedelta(seconds=tempo["utc_offset_seconds"]))
     agora = datetime.now(tz=fuso)
