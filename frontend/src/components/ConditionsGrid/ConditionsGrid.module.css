@@ -20,6 +20,20 @@
   text-overflow: ellipsis;
 }
 
+/* dados velhos ou sem conexão: quadros apagados + aviso em destaque */
+.velho > :not(.fonte) {
+  opacity: 0.45;
+}
+
+.velho .fonte {
+  white-space: normal;
+}
+
+.aviso {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
 @media (orientation: portrait) {
   .grade {
     grid-template-columns: repeat(2, minmax(0, 1fr));

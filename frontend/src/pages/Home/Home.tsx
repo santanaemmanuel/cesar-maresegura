@@ -60,7 +60,7 @@ export default function Home() {
           demonstracao={!doTotem}
           className={styles.risco}
         />
-        <ConditionsGrid dados={condicoes} className={styles.condicoes} />
+        <ConditionsGrid dados={condicoes} semConexao={conexao === 'offline'} className={styles.condicoes} />
       </main>
       <footer className={styles.rodape}>
         <CoastMap

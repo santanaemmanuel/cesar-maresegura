@@ -12,14 +12,27 @@ const SEM_DADOS = 'Sem dados agora'
 const CREDITO_OPEN_METEO = 'Tempo e ondas: Open-Meteo.com (CC BY 4.0)'
 const CREDITO_MARINHA = 'Maré: Marinha do Brasil (DHN)'
 
-export default function ConditionsGrid({ dados, className }: { dados: Condicoes; className?: string }) {
+type ConditionsGridProps = {
+  dados: Condicoes
+  semConexao?: boolean // a tela não consegue falar com a placa
+  className?: string
+}
+
+export default function ConditionsGrid({ dados, semConexao = false, className }: ConditionsGridProps) {
   const { ondas, vento, mare, tempo, uv, lua } = dados
+  // Valores antigos continuam na tela, mas apagados e com aviso:
+  // ninguém deve decidir entrar no mar por um dado velho.
+  const aviso = semConexao
+    ? `Sem conexão com a placa: valores ${dados.atualizadoAs ? `das ${dados.atualizadoAs}` : 'antigos'}, podem não ser os de agora`
+    : dados.desatualizado
+      ? `Sem atualização desde ${dados.atualizadoAs}: os valores podem não ser os de agora`
+      : null
   const descendo = mare?.tendencia === 'descendo'
   const proxima = descendo ? mare?.baixa : mare?.alta
   const seguinte = descendo ? mare?.alta : mare?.baixa
 
   const fonte = [
-    dados.atualizadoAs ? `Atualizado às ${dados.atualizadoAs}` : 'Buscando dados…',
+    !aviso && (dados.atualizadoAs ? `Atualizado às ${dados.atualizadoAs}` : 'Buscando dados…'),
     CREDITO_OPEN_METEO,
     mare?.daTabua && CREDITO_MARINHA,
   ]
@@ -27,7 +40,7 @@ export default function ConditionsGrid({ dados, className }: { dados: Condicoes;
     .join(' · ')
 
   return (
-    <div className={clsx(styles.grade, className)}>
+    <div className={clsx(styles.grade, aviso && styles.velho, className)}>
       <ConditionTile
         rotulo="Ondas"
         valor={ondas ? numero(ondas.alturaM, 1) : SEM_VALOR}
@@ -91,7 +104,10 @@ export default function ConditionsGrid({ dados, className }: { dados: Condicoes;
         detalhe={lua.fase}
         desenho={<Moon iluminacaoPct={lua.iluminacaoPct} minguante={lua.minguante} />}
       />
-      <p className={styles.fonte}>{fonte}</p>
+      <p className={styles.fonte}>
+        {aviso && <strong className={styles.aviso}>⚠ {aviso} · </strong>}
+        {fonte}
+      </p>
     </div>
   )
 }

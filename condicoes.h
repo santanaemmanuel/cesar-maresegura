@@ -75,7 +75,7 @@ SerieMare serieMare;
 
 // A tarefa que busca os dados e o servidor web rodam ao mesmo tempo:
 // a trava garante que a tela nunca leia um dado pela metade.
-SemaphoreHandle_t trava;
+SemaphoreHandle_t trava = nullptr;
 
 // ---------------------------------------------------------------
 // Hora certa (NTP). Tudo na placa é em UTC; a tela mostra no horário local.
@@ -278,14 +278,21 @@ void imprimirCondicoes() {
                     daTabua ? "tabua da Marinha" : "Open-Meteo");
     }
   }
+  // Se este número cair a cada atualização, algo está gastando memória sem devolver.
+  Serial.printf("Memoria livre: %u KB\n", (unsigned)(ESP.getFreeHeap() / 1024));
 }
 
 // ---------------------------------------------------------------
 // Tarefa que roda sozinha, separada do loop(): os botões e a tela
 // continuam respondendo enquanto a placa espera o Open-Meteo.
 // ---------------------------------------------------------------
+
+// Hora (millis) da última volta da tarefa: o vigia.h reinicia a placa se ela parar.
+volatile unsigned long ultimaVoltaCondicoes = 0;
+
 void tarefaCondicoes(void*) {
   for (;;) {
+    ultimaVoltaCondicoes = millis();
     unsigned long espera = TENTAR_DE_NOVO_MS;
     if (config.ok && WiFi.isConnected()) {
       bool tempoOk = buscarTempo();
@@ -301,6 +308,7 @@ void iniciarCondicoes() {
   trava = xSemaphoreCreateMutex();
   carregarConfig();
   carregarTabua();
+  ultimaVoltaCondicoes = millis();
   // Núcleo 0 (o loop() roda no 1); 16 KB de pilha por causa do HTTPS.
   xTaskCreatePinnedToCore(tarefaCondicoes, "condicoes", 16384, nullptr, 1, nullptr, 0);
 }

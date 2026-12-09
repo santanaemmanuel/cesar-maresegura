@@ -14,12 +14,15 @@
 //   digitando BAIXO, MODERADO ou ALTO no Monitor Serial.
 // - Botões: avisam a tela na hora (porta 81, /eventos) para navegar
 //   pelos trechos: ESQUERDA/DIREITA, SELECT e HOME.
+// - Vigia (vigia.h): sem Wi-Fi a placa segue funcionando e reconecta
+//   sozinha; se travar, reinicia sozinha (watchdog).
 
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
 #include <LittleFS.h>
 #include "condicoes.h"
+#include "vigia.h"
 
 // As credenciais do Wi-Fi ficam em secrets.h, que NÃO vai para o git.
 // Se ele não existir, copie secrets.example.h para secrets.h e preencha.
@@ -260,21 +263,17 @@ void setup() {
     return;
   }
 
-  WiFi.begin(ssid, password);
-  Serial.print("Conectando");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("\nConectado! Acesse: http://" + WiFi.localIP().toString());
+  Serial.printf("\nMare Segura ligada. Motivo: %s\n", motivoReinicio());
+  iniciarWatchdog();
+
+  // Espera o Wi-Fi por até 20 s; sem rede, segue assim mesmo (vigia.h tenta de novo).
+  // O endereço da placa aparece aqui quando o Wi-Fi conectar.
+  conectarWifi(ssid, password);
 
   // Hora pela internet e busca das condições (tempo, ondas e maré).
+  // Começam mesmo sem Wi-Fi: assim que a rede voltar, elas seguem sozinhas.
   iniciarRelogio();
   iniciarCondicoes();
-
-  if (MDNS.begin("esp32")) {
-    Serial.println("Ou acesse: http://esp32.local");
-  }
 
   server.on("/", handleRoot);
   server.on("/api/status", handleStatus);
@@ -288,6 +287,10 @@ void setup() {
 }
 
 void loop() {
+  alimentarWatchdog();   // "estou vivo": sem isso por 30 s, a placa reinicia
+  vigiarWifi();
+  vigiarBuscaCondicoes();
+
   lerBotoes();
   lerComandoSerial();
   aceitarTela();
