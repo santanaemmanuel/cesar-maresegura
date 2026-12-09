@@ -51,10 +51,15 @@ export default function ConditionsGrid({ dados, className }: { dados: Condicoes;
         rotulo={mare ? (descendo ? 'Próxima maré baixa' : 'Próxima maré alta') : 'Maré'}
         valor={proxima?.hora ?? SEM_VALOR}
         detalhe={
-          mare
-            ? `${descendo ? 'Descendo' : 'Subindo'} · ${numero(mare.alturaM, 1)}\u00a0m agora` +
-              (seguinte ? ` · ${descendo ? 'alta' : 'baixa'} às ${seguinte.hora}` : '')
-            : SEM_DADOS
+          mare ? (
+            <>
+              {descendo ? 'Descendo' : 'Subindo'}
+              <span className={styles.soDeitada}> · {numero(mare.alturaM, 1)}&nbsp;m agora</span>
+              {seguinte && ` · ${descendo ? 'alta' : 'baixa'} às ${seguinte.hora}`}
+            </>
+          ) : (
+            SEM_DADOS
+          )
         }
         desenho={
           <TideCurve

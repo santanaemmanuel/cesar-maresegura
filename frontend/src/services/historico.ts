@@ -19,7 +19,7 @@ export function textoHistorico(nomeTrecho: string): string | null {
   const ultimo = registro.ultimo_incidente?.data
   return (
     `${total} ${total === 1 ? 'incidente' : 'incidentes'} com tubarão ` +
-    `${total === 1 ? 'registrado' : 'registrados'} neste trecho` +
+    'neste trecho' +
     (ultimo ? ` · ${total === 1 ? 'em' : 'último em'} ${ultimo}` : '')
   )
 }

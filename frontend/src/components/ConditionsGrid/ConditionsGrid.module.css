@@ -30,6 +30,12 @@
 
   .fonte {
     margin-top: -0.25rem;
+    font-size: 0.75rem;
     white-space: normal;
+  }
+
+  /* tela em pé: quadros estreitos, só o essencial */
+  .soDeitada {
+    display: none;
   }
 }
