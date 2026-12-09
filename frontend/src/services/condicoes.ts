@@ -25,7 +25,11 @@ export type Condicoes = {
   uv: number | null
   lua: FaseLua
   atualizadoAs: string | null // hora da última atualização do tempo e das ondas
+  desatualizado: boolean // a placa está sem dados novos há mais de DESATUALIZADO_APOS_MIN
 }
+
+// A placa atualiza a cada 15 min; sem dado novo por 3 atualizações, a tela avisa.
+const DESATUALIZADO_APOS_MIN = 45
 
 // Códigos WMO usados pelo Open-Meteo -> desenho + texto
 function tempoDoCodigo(codigo: number): { condicao: CondicaoTempo; texto: string } {
@@ -74,5 +78,7 @@ export function montarCondicoes(painel: Painel | null, agora: Date): Condicoes {
     uv: clima && clima.uv,
     lua: faseDaLua(agora),
     atualizadoAs: Number.isFinite(atualizado) ? horaCurta(new Date(atualizado * 1000)) : null,
+    desatualizado:
+      Number.isFinite(atualizado) && (agora.getTime() / 1000 - atualizado) / 60 > DESATUALIZADO_APOS_MIN,
   }
 }
