@@ -9,10 +9,11 @@
   color: #fff;
 }
 
+/* logo do projeto (src/assets/logo.png) */
 .marca {
   flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
 }
 
 .titulo {
@@ -59,8 +60,8 @@
   }
 
   .marca {
-    width: 2rem;
-    height: 2rem;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .titulo h1 {
