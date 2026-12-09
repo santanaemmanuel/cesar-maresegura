@@ -48,7 +48,7 @@ export default function ConditionsGrid({ dados, className }: { dados: Condicoes;
         desenho={<WindRose direcaoGraus={vento?.direcaoGraus} />}
       />
       <ConditionTile
-        rotulo={mare ? (descendo ? 'Maré baixa' : 'Maré alta') : 'Maré'}
+        rotulo={mare ? (descendo ? 'Próxima maré baixa' : 'Próxima maré alta') : 'Maré'}
         valor={proxima?.hora ?? SEM_VALOR}
         detalhe={
           mare
