@@ -11,6 +11,7 @@ cesar-maresegura/
 ├── cesar-maresegura.ino   ← código da placa (servidor web, botões, relés)
 ├── condicoes.h            ← placa busca hora, tempo, ondas e maré sozinha
 ├── mare.h                 ← cálculo da maré pela tábua (C++ puro)
+├── vigia.h                ← Wi-Fi que reconecta sozinho e reinício se travar
 ├── secrets.example.h      ← modelo das credenciais do Wi-Fi
 ├── secrets.h              ← suas credenciais (NÃO vai para o git)
 ├── coleta-dados/          ← script Python que coleta clima, maré, ondas e acidentes
@@ -101,6 +102,21 @@ O painel mostra embaixo dos quadros a hora da última atualização e os crédit
 
 Onde buscar o tempo, as ondas e a maré vem do `coleta-dados/regiao.json`: o `npm run build` gera `data/placa/config.json` e `data/placa/mare.txt` a partir dele. Mudou o `regiao.json` ou uma tábua? `npm run build` + Upload LittleFS.
 
+### Quando algo dá errado
+
+A placa foi feita para ficar dias ligada sem ninguém mexer:
+
+| Situação | O que acontece |
+| --- | --- |
+| Liga sem Wi-Fi (ou com nome/senha errados) | Espera 20 s e segue: botões e lâmpadas funcionam, e ela continua tentando conectar sozinha |
+| O Wi-Fi cai | Tenta reconectar a cada 30 s; depois de 10 min sem rede, reinicia |
+| O programa trava | O watchdog reinicia a placa em 30 s |
+| A busca de tempo e ondas para | Reinicia depois de 25 min |
+| Os dados ficam velhos (mais de 45 min sem atualizar) | A tela apaga os quadros e avisa: "Sem atualização desde ..." |
+| A tela perde a conexão com a placa | O risco vira "SEM CONEXÃO" e os quadros ficam apagados com aviso |
+
+Ao ligar, o Monitor Serial mostra **por que** a placa reiniciou (energia, botão, watchdog, queda de tensão...). A cada atualização ele também mostra a memória livre: se ela cair sempre, algo está gastando memória sem devolver.
+
 **Quem mostra a tela:** a ESP32 não tem saída de vídeo. Um aparelho com navegador (tablet, TV, Raspberry Pi...) na mesma rede abre o endereço da placa.
 
 ## Coletando os dados das praias
@@ -155,6 +171,6 @@ A placa não usa o `dados_praias.json`: ela busca os mesmos dados sozinha (veja 
 
 | Mudou...             | Faça                                  |
 | -------------------- | ------------------------------------- |
-| `cesar-maresegura.ino`, `condicoes.h` ou `mare.h` | Upload |
+| `cesar-maresegura.ino`, `condicoes.h`, `mare.h` ou `vigia.h` | Upload |
 | algo em `frontend/`, o `regiao.json`, uma tábua ou o `historico_incidentes.json` | `npm run build` + Upload LittleFS |
 | os dois | os três passos |
