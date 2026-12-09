@@ -9,11 +9,15 @@ Totem **Maré Segura**: uma ESP32 lê os botões, acende as lâmpadas de risco (
 ```
 cesar-maresegura/
 ├── cesar-maresegura.ino   ← código da placa (servidor web, botões, relés)
+├── condicoes.h            ← placa busca hora, tempo, ondas e maré sozinha
+├── mare.h                 ← cálculo da maré pela tábua (C++ puro)
 ├── secrets.example.h      ← modelo das credenciais do Wi-Fi
 ├── secrets.h              ← suas credenciais (NÃO vai para o git)
 ├── coleta-dados/          ← script Python que coleta clima, maré, ondas e acidentes
 │   ├── coleta_dados_praias.py
 │   ├── regiao.json                ← praia, pontos de coleta e trechos (edite para mudar de lugar)
+│   ├── tabua_mare.py + tabuas/    ← tábua de marés da Marinha (PDF -> JSON)
+│   ├── historico_incidentes.json  ← incidentes por trecho (CEMIT), usado pelo painel
 │   ├── dados_praias.exemplo.json  ← exemplo de saída (o dados_praias.json gerado NÃO vai para o git)
 │   ├── dicionario_dados_praias.md ← o que significa cada campo do JSON
 │   └── requirements.txt
@@ -21,16 +25,19 @@ cesar-maresegura/
 │   └── src/
 │       ├── pages/         ← telas (Home, ...)
 │       ├── components/    ← cada componente numa pasta: .tsx + .module.css
-│       ├── mocks/         ← dados de demonstração (serão trocados por dados reais)
+│       ├── hooks/         ← leitura da placa, botões, relógio, inatividade
+│       ├── services/      ← API da placa, trechos, formatos, lua, histórico
+│       ├── mocks/         ← o que ainda é demonstração (risco dos outros trechos)
 │       └── styles/        ← cores (tokens.css) e estilos globais
 └── data/                  ← gerado pelo build do frontend (NÃO vai para o git)
 ```
 
 ## Primeira vez
 
-1. **Wi-Fi:** copie `secrets.example.h` para `secrets.h` e preencha com a sua rede (2.4 GHz).
-2. **Node.js:** instale o [Node.js](https://nodejs.org) (versão LTS).
-3. **Dependências do frontend:**
+1. **Wi-Fi:** copie `secrets.example.h` para `secrets.h` e preencha com a sua rede (2.4 GHz, com internet).
+2. **Biblioteca da placa:** no Arduino IDE, abra o **Library Manager** (`Ctrl+Shift+I`), procure **ArduinoJson** (de Benoit Blanchon) e clique em **Install**.
+3. **Node.js:** instale o [Node.js](https://nodejs.org) (versão LTS).
+4. **Dependências do frontend:**
    ```powershell
    cd frontend
    npm install
@@ -71,6 +78,31 @@ Também dá para tocar ou clicar direto num trecho do mapa.
 - **Como os botões chegam na tela:** a placa abre um canal de eventos na **porta 81** (`/eventos`); a tela recebe cada botão na hora. Não precisa instalar nenhuma biblioteca no Arduino IDE.
 - **Risco dos trechos:** o do trecho do totem vem da placa; o dos outros ainda é de demonstração (`frontend/src/mocks/painel.ts`).
 
+## A placa funciona sozinha
+
+Depois de gravada, a placa só precisa de energia e de um Wi-Fi com internet. Ela não depende do notebook:
+
+| O quê | De onde | De quanto em quanto tempo |
+| --- | --- | --- |
+| Hora certa | Internet (NTP) | Sozinha, ao ligar |
+| Tempo, vento, UV e ondas | Open-Meteo | A cada 15 min (1 min se falhar) |
+| Maré | Tábua da Marinha gravada na placa (`/placa/mare.txt`); sem tábua para a data, Open-Meteo ajustado | Calculada na hora |
+| Lua | Calculada pela tela a partir da hora | — |
+| Histórico de incidentes | `coleta-dados/historico_incidentes.json`, que vai junto no site | Quando alguém roda a coleta e grava de novo |
+
+A tela lê tudo da placa:
+
+- `GET /api/status`: risco do trecho do totem e hora (a cada segundo).
+- `GET /api/painel`: tempo, ondas e maré (a cada minuto).
+
+Para conferir sem abrir a tela, digite `PAINEL` no Serial Monitor: aparece o mesmo JSON que a tela recebe. A cada atualização, a placa também escreve um resumo (`Tempo: ...`, `Ondas: ...`, `Mare: ...`).
+
+O painel mostra embaixo dos quadros a hora da última atualização e os créditos exigidos pelas fontes (Open-Meteo, CC BY 4.0, e Marinha do Brasil).
+
+Onde buscar o tempo, as ondas e a maré vem do `coleta-dados/regiao.json`: o `npm run build` gera `data/placa/config.json` e `data/placa/mare.txt` a partir dele. Mudou o `regiao.json` ou uma tábua? `npm run build` + Upload LittleFS.
+
+**Quem mostra a tela:** a ESP32 não tem saída de vídeo. Um aparelho com navegador (tablet, TV, Raspberry Pi...) na mesma rede abre o endereço da placa.
+
 ## Coletando os dados das praias
 
 O script em `coleta-dados/` consulta o Open-Meteo (tempo e ondas), a tábua de marés da Marinha e a camada pública de incidentes do CEMIT, e gera `coleta-dados/dados_praias.json` com um registro para cada um dos 8 locais de referência de Boa Viagem e Piedade.
@@ -85,7 +117,9 @@ python coleta_dados_praias.py
 
 Para levar o totem para outra praia, edite `coleta-dados/regiao.json` (pontos de coleta e lista de trechos); o script não muda.
 
-Os dados do Open-Meteo são livres para uso não comercial, mas a licença (CC BY 4.0) exige crédito: quando o painel passar a mostrá-los, ele deve exibir o texto do campo `atribuicao` do JSON (que também credita a Marinha pela maré).
+Os dados do Open-Meteo são livres para uso não comercial, mas a licença (CC BY 4.0) exige crédito: o texto do campo `atribuicao` do JSON (que também credita a Marinha pela maré). O painel já mostra esses créditos.
+
+A coleta também atualiza o `historico_incidentes.json`, que o painel usa. Se ele mudar, faça commit dele e grave o site de novo na placa (`npm run build` + Upload LittleFS).
 
 ### Tábua de marés (uma vez por ano)
 
@@ -95,7 +129,7 @@ A maré vem da tábua oficial da Marinha, já convertida em `coleta-dados/tabuas
 2. Converta (o PDF não precisa ir para o git):
    ```powershell
    cd coleta-dados
-   python tabua_mare.py "C:\caminho\dorquivo.pdf"
+   python tabua_mare.py "C:\caminho\do\arquivo.pdf"
    ```
 3. Acrescente o arquivo gerado em `tabuas` no `regiao.json`, por exemplo `"tabuas/porto-do-recife-2027.json"`.
 
@@ -104,7 +138,7 @@ Sem tábua para a data, o script usa a maré do Open-Meteo com o ajuste de `ajus
 O `dados_praias.json` gerado fica só no seu computador (está no `.gitignore`), para não dar conflito quando várias pessoas rodam o script. Para ver o formato sem rodar nada, abra o `dados_praias.exemplo.json`.
 
 O significado de cada campo do JSON está em `coleta-dados/dicionario_dados_praias.md`.
-Por enquanto o painel ainda usa os dados de demonstração de `frontend/src/mocks/`; o JSON é a fonte que vai substituí-los.
+A placa não usa o `dados_praias.json`: ela busca os mesmos dados sozinha (veja **A placa funciona sozinha**). O script serve para conferir os dados e atualizar o histórico e as tábuas.
 
 ## Gravando na placa
 
@@ -121,6 +155,6 @@ Por enquanto o painel ainda usa os dados de demonstração de `frontend/src/mock
 
 | Mudou...             | Faça                                  |
 | -------------------- | ------------------------------------- |
-| `cesar-maresegura.ino` | Upload                              |
-| algo em `frontend/`  | `npm run build` + Upload LittleFS     |
-| os dois              | os três passos                        |
+| `cesar-maresegura.ino`, `condicoes.h` ou `mare.h` | Upload |
+| algo em `frontend/`, o `regiao.json`, uma tábua ou o `historico_incidentes.json` | `npm run build` + Upload LittleFS |
+| os dois | os três passos |
