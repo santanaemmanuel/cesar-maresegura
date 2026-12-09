@@ -31,7 +31,7 @@ WebServer server(80);
 // ---------------------------------------------------------------
 // Pinos
 // ---------------------------------------------------------------
-const int PIN_ESQUERDA = 33;
+const int PIN_ESQUERDA = 19;
 const int PIN_DIREITA  = 32;
 const int PIN_SELECT   = 25;
 const int PIN_HOME     = 14;  // GPIO 35 não tem pull-up interno e ficava "apertado" sozinho
