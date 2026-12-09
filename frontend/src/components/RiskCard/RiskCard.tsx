@@ -19,12 +19,13 @@ type RiskCardProps = {
   conexao?: Conexao
   trecho: Trecho
   doTotem: boolean // true = trecho onde o totem está
-  demonstracao?: boolean // true = risco de demonstração (trechos sem dado da placa)
+  incompleto?: boolean // faltou algum dado no cálculo: o risco é no mínimo MODERADO
+  teste?: boolean // risco forçado pelo Monitor Serial (modo de teste)
   className?: string
 }
 
 // Painel grande com o risco do trecho aberto, na cor do nível.
-export default function RiskCard({ risco, conexao = 'online', trecho, doTotem, demonstracao = false, className }: RiskCardProps) {
+export default function RiskCard({ risco, conexao = 'online', trecho, doTotem, incompleto = false, teste = false, className }: RiskCardProps) {
   const v = risco ? visual[risco] : visual[conexao === 'conectando' ? 'conectando' : 'offline']
   const historico = textoHistorico(trecho.nome)
   const local = [trecho.detalhe, `Trecho ${String(trecho.indice + 1).padStart(2, '0')}`, doTotem && 'você está aqui']
@@ -47,7 +48,8 @@ export default function RiskCard({ risco, conexao = 'online', trecho, doTotem, d
       <p className={clsx(styles.nivel, v.titulo.length > 8 && styles.nivelLongo)}>{v.titulo}</p>
       <p className={styles.mensagem}>{v.texto}</p>
       <p className={styles.nota}>
-        {demonstracao && 'Risco de demonstração neste trecho. '}
+        {teste && 'MODO DE TESTE: risco simulado. '}
+        {incompleto && 'Faltam dados do tempo ou do mar: o risco nunca fica abaixo de MODERADO. '}
         Nenhum trecho do mar é 100% seguro: siga sempre os guarda-vidas.
       </p>
     </section>
