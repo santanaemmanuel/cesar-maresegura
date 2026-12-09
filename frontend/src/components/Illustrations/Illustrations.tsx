@@ -14,16 +14,18 @@ export function Waves() {
 }
 
 // ---------------------------------------------------------------- Vento
-// A seta aponta para onde o vento VAI (vem de `direcaoGraus`).
-export function WindRose({ direcaoGraus }: { direcaoGraus: number }) {
+// A seta aponta para onde o vento VAI (vem de `direcaoGraus`). Sem direção, sem seta.
+export function WindRose({ direcaoGraus }: { direcaoGraus?: number }) {
   return (
     <svg className={styles.cheio} viewBox="0 0 80 80" aria-hidden="true">
       <circle cx="40" cy="40" r="36" fill="var(--cinza-claro)" stroke="var(--linha)" strokeWidth="2" />
       <text x="40" y="17" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--apagado)">N</text>
-      <g transform={`rotate(${direcaoGraus + 180} 40 40)`}>
-        <path d="M40 16 48 46 40 40 32 46Z" fill="var(--azul)" />
-        <rect x="38" y="40" width="4" height="22" rx="2" fill="var(--azul)" />
-      </g>
+      {direcaoGraus !== undefined && (
+        <g transform={`rotate(${direcaoGraus + 180} 40 40)`}>
+          <path d="M40 16 48 46 40 40 32 46Z" fill="var(--azul)" />
+          <rect x="38" y="40" width="4" height="22" rx="2" fill="var(--azul)" />
+        </g>
+      )}
     </svg>
   )
 }
@@ -31,13 +33,17 @@ export function WindRose({ direcaoGraus }: { direcaoGraus: number }) {
 // ---------------------------------------------------------------- Maré
 // Forma da maré (semidiurna, ~12h25) de 6 h antes a 12 h depois de agora.
 // Marca "agora" e a próxima maré baixa. Sem números no eixo: só a forma.
+// As horas são contadas a partir de agora (proximaAlta = 2.5 -> daqui a 2h30).
 const CICLO_MARE_H = 12.42
 
-export function TideCurve({ agora, proximaAlta, proximaBaixa }: { agora: number; proximaAlta: number; proximaBaixa: number }) {
+export function TideCurve({ proximaAlta, proximaBaixa }: { proximaAlta: number | null; proximaBaixa: number | null }) {
+  const agora = 0
   const inicio = agora - 6
   const janela = 18
+  const alta = proximaAlta ?? (proximaBaixa ?? 0) + CICLO_MARE_H / 2
+  const baixa = proximaBaixa ?? alta + CICLO_MARE_H / 2
   const x = (h: number) => ((h - inicio) / janela) * 200
-  const y = (h: number) => 36 - 24 * Math.cos((2 * Math.PI * (h - proximaAlta)) / CICLO_MARE_H)
+  const y = (h: number) => 36 - 24 * Math.cos((2 * Math.PI * (h - alta)) / CICLO_MARE_H)
   const pontos = Array.from({ length: 37 }, (_, i) => inicio + (i * janela) / 36)
   const linha = pontos.map((h, i) => `${i ? 'L' : 'M'}${x(h).toFixed(1)} ${y(h).toFixed(1)}`).join('')
   return (
@@ -46,7 +52,7 @@ export function TideCurve({ agora, proximaAlta, proximaBaixa }: { agora: number;
       <path d={linha} fill="none" stroke="var(--azul-claro)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
       <line x1={x(agora)} y1="0" x2={x(agora)} y2="70" stroke="var(--tinta)" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
       <circle cx={x(agora)} cy={y(agora)} r="5" fill="var(--tinta)" />
-      <circle cx={x(proximaBaixa)} cy={y(proximaBaixa)} r="5" fill="#fff" stroke="var(--azul-claro)" strokeWidth="3" />
+      <circle cx={x(baixa)} cy={y(baixa)} r="5" fill="#fff" stroke="var(--azul-claro)" strokeWidth="3" />
     </svg>
   )
 }
@@ -54,7 +60,8 @@ export function TideCurve({ agora, proximaAlta, proximaBaixa }: { agora: number;
 // ---------------------------------------------------------------- Tempo
 export type CondicaoTempo = 'sol' | 'parcial' | 'nublado' | 'chuva'
 
-export function Weather({ condicao }: { condicao: CondicaoTempo }) {
+// À noite, a lua aparece no lugar do sol.
+export function Weather({ condicao, noite = false }: { condicao: CondicaoTempo; noite?: boolean }) {
   const temSol = condicao === 'sol' || condicao === 'parcial'
   const temNuvem = condicao !== 'sol'
   const solX = condicao === 'sol' ? 50 : 36
@@ -65,11 +72,19 @@ export function Weather({ condicao }: { condicao: CondicaoTempo }) {
   }).join('')
   return (
     <svg className={styles.cheio} viewBox="0 0 100 80" aria-hidden="true">
-      {temSol && (
+      {temSol && !noite && (
         <g>
           <path d={raios} stroke="var(--sol)" strokeWidth="4" strokeLinecap="round" />
           <circle cx={solX} cy="30" r="15" fill="var(--sol)" />
         </g>
+      )}
+      {temSol && noite && (
+        <path
+          d={`M${solX + 4} 10a20 20 0 1 0 14 30 16 16 0 0 1-14-30Z`}
+          fill="#f1efe4"
+          stroke="#8a99a3"
+          strokeWidth="2"
+        />
       )}
       {temNuvem && (
         <path

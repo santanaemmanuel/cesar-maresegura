@@ -1,4 +1,4 @@
-import { relogio } from '../../mocks/painel'
+import { horaCurta, dataPorExtenso } from '../../services/formatos'
 import { NOME_REGIAO } from '../../services/trechos'
 import styles from './Topbar.module.css'
 
@@ -6,7 +6,7 @@ import styles from './Topbar.module.css'
 const regiao = NOME_REGIAO.replace(/\s*\(.*\)\s*$/, '')
 
 // Barra do topo: marca, região e relógio.
-export default function Topbar() {
+export default function Topbar({ agora }: { agora: Date }) {
   return (
     <header className={styles.topo}>
       <svg className={styles.marca} viewBox="0 0 40 40" aria-hidden="true">
@@ -18,8 +18,8 @@ export default function Topbar() {
         <p>Monitoramento costeiro · {regiao}</p>
       </div>
       <div className={styles.relogio}>
-        <strong>{relogio.hora}</strong>
-        <span>{relogio.data}</span>
+        <strong>{horaCurta(agora)}</strong>
+        <span>{dataPorExtenso(agora)}</span>
       </div>
     </header>
   )

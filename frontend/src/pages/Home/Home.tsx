@@ -6,19 +6,25 @@ import ConditionsGrid from '../../components/ConditionsGrid/ConditionsGrid'
 import CoastMap from '../../components/CoastMap/CoastMap'
 import EmergencyBox from '../../components/EmergencyBox/EmergencyBox'
 import { useStatus } from '../../hooks/useStatus'
+import { usePainel } from '../../hooks/usePainel'
+import { useRelogio } from '../../hooks/useRelogio'
 import { useNavegacaoTrechos } from '../../hooks/useNavegacaoTrechos'
 import { useBotoes } from '../../hooks/useBotoes'
 import { useInatividade } from '../../hooks/useInatividade'
 import { VOLTAR_AO_INICIO_APOS_MS } from '../../config'
 import { TRECHOS, INDICE_DO_TOTEM } from '../../services/trechos'
-import { riscoDemonstracao, condicoes } from '../../mocks/painel'
+import { montarCondicoes } from '../../services/condicoes'
+import { riscoDemonstracao } from '../../mocks/painel'
 import styles from './Home.module.css'
 
 // Tela principal do totem. A página só decide ONDE cada parte fica;
 // a aparência de cada parte fica dentro do próprio componente.
 export default function Home() {
-  // Risco do trecho do totem: vem da placa.
-  const { risco, conexao } = useStatus()
+  // Risco do trecho do totem e hora: vêm da placa (/api/status, a cada segundo).
+  const { risco, conexao, agora: agoraPlaca } = useStatus()
+  const agora = useRelogio(agoraPlaca)
+  // Tempo, ondas e maré: a placa busca sozinha e entrega em /api/painel.
+  const condicoes = montarCondicoes(usePainel(), agora)
   const nav = useNavegacaoTrechos(TRECHOS.length, INDICE_DO_TOTEM)
 
   // Conta os botões apertados: cada aperto reinicia o tempo de inatividade.
@@ -44,7 +50,7 @@ export default function Home() {
   const doTotem = nav.selecionado === INDICE_DO_TOTEM
 
   return (
-    <TotemLayout cabecalho={<Topbar />}>
+    <TotemLayout cabecalho={<Topbar agora={agora} />}>
       <main className={styles.principal}>
         <RiskCard
           risco={riscoDe(nav.selecionado)}

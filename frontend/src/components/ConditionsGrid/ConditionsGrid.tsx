@@ -1,74 +1,82 @@
 import clsx from 'clsx'
 import ConditionTile from '../ConditionTile/ConditionTile'
-import { Waves, WindRose, TideCurve, Weather, UvScale, Moon, type CondicaoTempo } from '../Illustrations/Illustrations'
-import { numero, horaEmNumero, nomeDirecao, nivelUv } from '../../services/formatos'
+import { Waves, WindRose, TideCurve, Weather, UvScale, Moon } from '../Illustrations/Illustrations'
+import { numero, nomeDirecao, nivelUv } from '../../services/formatos'
+import type { Condicoes } from '../../services/condicoes'
 import styles from './ConditionsGrid.module.css'
 
-// Mesmo formato (simplificado) do bloco "geral" do dados_praias.json.
-export type Condicoes = {
-  agora: string // "12:13"
-  ondas: { alturaM: number; periodoS: number }
-  vento: { velocidadeKmh: number; rajadaKmh: number; direcaoGraus: number }
-  mare: { tendencia: 'subindo' | 'descendo'; proximaAlta: string; proximaBaixa: string }
-  tempo: { condicao: CondicaoTempo; temperaturaC: number; sensacaoC: number }
-  uv: number
-  lua: { fase: string; iluminacaoPct: number; minguante: boolean }
-}
+const SEM_VALOR = '—'
+const SEM_DADOS = 'Sem dados agora'
 
-const TEXTO_TEMPO: Record<CondicaoTempo, string> = {
-  sol: 'Ensolarado',
-  parcial: 'Parcialmente nublado',
-  nublado: 'Nublado',
-  chuva: 'Chuva',
-}
+// Créditos exigidos pelas fontes (licença do Open-Meteo: CC BY 4.0)
+const CREDITO_OPEN_METEO = 'Tempo e ondas: Open-Meteo.com (CC BY 4.0)'
+const CREDITO_MARINHA = 'Maré: Marinha do Brasil (DHN)'
 
 export default function ConditionsGrid({ dados, className }: { dados: Condicoes; className?: string }) {
   const { ondas, vento, mare, tempo, uv, lua } = dados
-  const descendo = mare.tendencia === 'descendo'
+  const descendo = mare?.tendencia === 'descendo'
+  const proxima = descendo ? mare?.baixa : mare?.alta
+  const seguinte = descendo ? mare?.alta : mare?.baixa
+
+  const fonte = [
+    dados.atualizadoAs ? `Atualizado às ${dados.atualizadoAs}` : 'Buscando dados…',
+    CREDITO_OPEN_METEO,
+    mare?.daTabua && CREDITO_MARINHA,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <div className={clsx(styles.grade, className)}>
       <ConditionTile
         rotulo="Ondas"
-        valor={numero(ondas.alturaM, 1)}
-        unidade="m"
-        detalhe={`Período de ${numero(ondas.periodoS, 1)} s`}
+        valor={ondas ? numero(ondas.alturaM, 1) : SEM_VALOR}
+        unidade={ondas ? 'm' : undefined}
+        detalhe={ondas ? `Período de ${numero(ondas.periodoS, 1)} s` : SEM_DADOS}
         desenho={<Waves />}
         posicao="faixa"
       />
       <ConditionTile
         rotulo="Vento"
-        valor={numero(vento.velocidadeKmh)}
-        unidade="km/h"
-        detalhe={`Do ${nomeDirecao(vento.direcaoGraus)} · rajadas de ${numero(vento.rajadaKmh)}\u00a0km/h`}
-        desenho={<WindRose direcaoGraus={vento.direcaoGraus} />}
+        valor={vento ? numero(vento.velocidadeKmh) : SEM_VALOR}
+        unidade={vento ? 'km/h' : undefined}
+        detalhe={
+          vento
+            ? `Do ${nomeDirecao(vento.direcaoGraus)} · rajadas de ${numero(vento.rajadaKmh)}\u00a0km/h`
+            : SEM_DADOS
+        }
+        desenho={<WindRose direcaoGraus={vento?.direcaoGraus} />}
       />
       <ConditionTile
-        rotulo={descendo ? 'Maré baixa' : 'Maré alta'}
-        valor={descendo ? mare.proximaBaixa : mare.proximaAlta}
-        detalhe={descendo ? `Descendo · alta às ${mare.proximaAlta}` : `Subindo · baixa às ${mare.proximaBaixa}`}
+        rotulo={mare ? (descendo ? 'Maré baixa' : 'Maré alta') : 'Maré'}
+        valor={proxima?.hora ?? SEM_VALOR}
+        detalhe={
+          mare
+            ? `${descendo ? 'Descendo' : 'Subindo'} · ${numero(mare.alturaM, 1)}\u00a0m agora` +
+              (seguinte ? ` · ${descendo ? 'alta' : 'baixa'} às ${seguinte.hora}` : '')
+            : SEM_DADOS
+        }
         desenho={
           <TideCurve
-            agora={horaEmNumero(dados.agora)}
-            proximaAlta={horaEmNumero(mare.proximaAlta)}
-            proximaBaixa={horaEmNumero(mare.proximaBaixa)}
+            proximaAlta={mare?.alta?.daquiAHoras ?? null}
+            proximaBaixa={mare?.baixa?.daquiAHoras ?? null}
           />
         }
         posicao="faixa"
       />
       <ConditionTile
         rotulo="Tempo"
-        valor={numero(tempo.temperaturaC)}
-        unidade="°C"
-        detalhe={`${TEXTO_TEMPO[tempo.condicao]} · sensação ${numero(tempo.sensacaoC)} °C`}
-        desenho={<Weather condicao={tempo.condicao} />}
+        valor={tempo ? numero(tempo.temperaturaC) : SEM_VALOR}
+        unidade={tempo ? '°C' : undefined}
+        detalhe={tempo ? `${tempo.texto} · sensação ${numero(tempo.sensacaoC)} °C` : SEM_DADOS}
+        desenho={<Weather condicao={tempo?.condicao ?? 'nublado'} noite={tempo?.noite} />}
       />
       <ConditionTile
         rotulo="Índice UV"
-        valor={numero(uv)}
-        unidade={nivelUv(uv)}
-        detalhe={uv >= 3 ? 'Use protetor e procure sombra' : 'Proteção solar básica'}
-        desenho={<UvScale indice={uv} />}
+        valor={uv !== null ? numero(uv) : SEM_VALOR}
+        unidade={uv !== null ? nivelUv(uv) : undefined}
+        detalhe={uv === null ? SEM_DADOS : uv >= 3 ? 'Use protetor e procure sombra' : 'Proteção solar básica'}
+        desenho={<UvScale indice={uv ?? 0} />}
         posicao="regua"
       />
       <ConditionTile
@@ -78,6 +86,7 @@ export default function ConditionsGrid({ dados, className }: { dados: Condicoes;
         detalhe={lua.fase}
         desenho={<Moon iluminacaoPct={lua.iluminacaoPct} minguante={lua.minguante} />}
       />
+      <p className={styles.fonte}>{fonte}</p>
     </div>
   )
 }
