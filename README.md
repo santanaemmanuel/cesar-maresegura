@@ -94,7 +94,7 @@ A placa soma pontos de cada regra e o total define o nível. A fórmula está em
 | Regra | Como funciona | Pontos |
 | --- | --- | --- |
 | **Maré** | Altura agora, na régua da tábua da Marinha. Abaixo de 0,8 m = baixa; de 0,8 a 1,3 m = média; acima de 1,3 m = alta | 0 / 4 / 7 |
-| **Arrecifes** | Só o trecho que tem arrecifes (`arrecifes` no `regiao.json`), e só com maré média ou alta. Com maré baixa os arrecifes formam piscinas protegidas; com a maré cheia a água passa por cima e as aberturas entre eles criam correntes. Para somar sempre, troque `ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA` por `false` no `risco.h` | 4 ou 0 |
+| **Mar aberto** | Trecho **sem** arrecifes (`"arrecifes": false` no `regiao.json`) soma pontos, em qualquer maré: não tem a barreira natural. Trecho com arrecifes soma 0 | 4 ou 0 |
 | **Chuva** | Garoa, chuva, pancadas ou trovoada agora (código de tempo do Open-Meteo) | 2 ou 0 |
 | **Lua** | Lua nova ou cheia (4 fases, como no registro do CEMIT: cerca de 3,7 dias para cada lado) | 1 ou 0 |
 | **Horário** | Fora do horário de sol (antes das 6:00 ou depois das 16:30, hora local) | 1 ou 0 |
@@ -105,9 +105,9 @@ A placa soma pontos de cada regra e o total define o nível. A fórmula está em
 | de 4 a 6 | MODERADO |
 | 7 ou mais | ALTO |
 
-**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, sem maré, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa.
+**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, sem maré, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa. Sem o dado do tempo, a conta assume que está chovendo (+2), para o risco nunca baixar só porque a internet caiu.
 
-O risco de cada trecho depende do que é *do trecho* (só os arrecifes) e do que é *do momento* (maré, chuva, lua e horário, iguais para todos). As lâmpadas seguem o trecho do totem; o mapa da orla mostra os 8.
+O risco de cada trecho depende do que é *do trecho* (só ter ou não arrecifes) e do que é *do momento* (maré, chuva, lua e horário, iguais para todos). As lâmpadas seguem o trecho do totem; o mapa da orla mostra os 8.
 
 Para testar as lâmpadas, no Monitor Serial:
 
@@ -150,7 +150,7 @@ A placa foi feita para ficar dias ligada sem ninguém mexer.
 
 | Situação | O que acontece |
 | --- | --- |
-| Liga sem Wi-Fi (ou com nome/senha errados) | Espera 20 s e segue: botões e lâmpadas funcionam, e ela continua tentando conectar sozinha |
+| Liga sem Wi-Fi (ou com nome/senha errados) | Espera 20 s e segue: as lâmpadas funcionam e ela continua tentando conectar sozinha. Os botões só mudam a tela quando há rede, porque chegam por ela |
 | O Wi-Fi cai | Tenta reconectar a cada 30 s; depois de 10 min sem rede, reinicia |
 | O programa trava | O watchdog reinicia a placa em 30 s |
 | A busca de tempo e ondas para | Reinicia depois de 25 min |

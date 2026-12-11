@@ -101,8 +101,8 @@ void definirRisco(Risco novo) {
 void imprimirRisco(const ResultadoRisco& r) {
   Serial.printf("Risco do trecho %d: %s (%d pontos%s)\n", config.indiceTotem + 1, NOMES_RISCO[r.nivel], r.pontos,
                 r.completo ? "" : ", DADOS INCOMPLETOS: minimo MODERADO");
-  Serial.printf("  mare %d | arrecifes %d | chuva %d | lua %d | horario %d\n",
-                r.por.mare, r.por.arrecifes, r.por.chuva, r.por.lua, r.por.horario);
+  Serial.printf("  mare %d | mar aberto %d | chuva %d | lua %d | horario %d\n",
+                r.por.mare, r.por.marAberto, r.por.chuva, r.por.lua, r.por.horario);
 }
 
 // Calcula o risco do trecho do totem e acende as lâmpadas.
