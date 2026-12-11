@@ -1,6 +1,8 @@
 {
-  "_como_usar": "Para levar o totem para outra praia, edite este arquivo: os pontos de coleta e a lista de locais. O script não precisa mudar. \"apelido\" é o nome curto que o painel mostra no mapa da orla (opcional). Em \"mare\", \"tabuas\" lista as tábuas da Marinha do porto mais próximo, geradas pelo tabua_mare.py (uma por ano); fora delas a maré vem do Open-Meteo, e \"ajuste_open_meteo\" (opcional) aproxima esses valores da tábua do porto.",
+  "_como_usar": "Para levar o totem para outra praia, edite este arquivo: os pontos de coleta e a lista de locais. O script não precisa mudar. \"apelido\" é o nome curto que o painel mostra no mapa da orla (opcional). Em \"mare\", \"tabuas\" lista as tábuas da Marinha do porto mais próximo, geradas pelo tabua_mare.py (uma por ano); fora delas a maré vem do Open-Meteo, e \"ajuste_open_meteo\" (opcional) aproxima esses valores da tábua do porto. \"trecho_do_totem\" é o trecho onde o totem fica (igual a um \"nome\" de \"locais\"): as lâmpadas seguem o risco dele e a tela volta para ele. \"fuso_utc_horas\" é o fuso do local, usado no horário de sol da fórmula de risco. \"arrecifes\" de cada trecho entra na fórmula de risco.",
   "nome": "Boa Viagem e Piedade (Recife e Jaboatão dos Guararapes, PE)",
+  "fuso_utc_horas": -3,
+  "trecho_do_totem": "Pracinha de Boa Viagem (Quiosques 36-37)",
   "pontos_coleta": {
     "meteorologia": {
       "nome": "Pracinha de Boa Viagem",

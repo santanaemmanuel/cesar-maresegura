@@ -46,6 +46,8 @@ export function useStatus() {
   // Sem conexão, não mostramos um risco antigo: a tela pode estar desatualizada.
   return {
     risco: conexao === 'online' ? status?.risco ?? null : null,
+    incompleto: conexao === 'online' && Boolean(status?.incompleto),
+    teste: conexao === 'online' && Boolean(status?.teste),
     conexao,
     agora: status?.agora || null, // hora da placa em segundos (null = não sincronizada)
   }

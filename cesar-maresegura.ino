@@ -10,8 +10,9 @@
 //   Precisa da biblioteca ArduinoJson (Library Manager).
 // - Lâmpadas: mostram o risco do posto deste totem
 //     MODERADO = amarela, ALTO = vermelha, BAIXO = apagadas
-// - Risco: virá de uma API. Enquanto ela não existe, dá para simular
-//   digitando BAIXO, MODERADO ou ALTO no Monitor Serial.
+// - Risco: calculado pela placa para todos os trechos (risco.h). Para testar
+//   as lâmpadas, digite BAIXO, MODERADO ou ALTO no Monitor Serial (10 min);
+//   AUTO volta ao calculado e RISCO mostra a conta.
 // - Botões: avisam a tela na hora (porta 81, /eventos) para navegar
 //   pelos trechos: ESQUERDA/DIREITA, SELECT e HOME.
 // - Vigia (vigia.h): sem Wi-Fi a placa segue funcionando e reconecta
@@ -66,13 +67,21 @@ unsigned long ultimaMudanca[NUM_BOTOES];
 const unsigned long DEBOUNCE_MS = 30;
 
 // ---------------------------------------------------------------
-// Risco do posto deste totem
+// Risco do trecho deste totem
 // ---------------------------------------------------------------
-enum Risco { BAIXO, MODERADO, ALTO };
-const char* NOMES_RISCO[] = {"BAIXO", "MODERADO", "ALTO"};
-
-// Valor de demonstração até a API de risco existir.
+// A placa calcula o risco de todos os trechos (fórmula em risco.h) e as
+// lâmpadas seguem o trecho do totem. Até o primeiro cálculo fica MODERADO.
 Risco risco = MODERADO;
+bool riscoIncompleto = true;   // faltou algum dado: o risco é no mínimo MODERADO
+
+// Modo de teste: BAIXO, MODERADO ou ALTO digitado no Monitor Serial forçam o
+// risco por 10 min (depois volta sozinho ao calculado).
+bool riscoDeTeste = false;
+unsigned long testeAte = 0;
+const unsigned long TESTE_DURA_MS = 10UL * 60 * 1000;
+
+unsigned long ultimoCalculoRisco = 0;
+const unsigned long CALCULAR_RISCO_A_CADA_MS = 10UL * 1000;
 
 void aplicarRisco() {
   // Só uma lâmpada por vez. Não há lâmpada verde: no BAIXO ficam apagadas.
@@ -88,8 +97,34 @@ void definirRisco(Risco novo) {
   aplicarRisco();
 }
 
-// Simula a resposta da API: digite BAIXO, MODERADO ou ALTO no Monitor Serial.
-// Quando a API existir, quem chama definirRisco() é o código que busca nela.
+// Mostra quanto cada regra somou para o trecho do totem.
+void imprimirRisco(const ResultadoRisco& r) {
+  Serial.printf("Risco do trecho %d: %s (%d pontos%s)\n", config.indiceTotem + 1, NOMES_RISCO[r.nivel], r.pontos,
+                r.completo ? "" : ", DADOS INCOMPLETOS: minimo MODERADO");
+  Serial.printf("  mare %d | arrecifes %d | chuva %d | lua %d | horario %d\n",
+                r.por.mare, r.por.arrecifes, r.por.chuva, r.por.lua, r.por.horario);
+}
+
+// Calcula o risco do trecho do totem e acende as lâmpadas.
+void atualizarRisco() {
+  if (riscoDeTeste) {
+    if ((long)(millis() - testeAte) < 0) return;
+    riscoDeTeste = false;
+    Serial.println("Modo de teste terminou: volta ao risco calculado.");
+  }
+  ResultadoRisco r = calcularRiscoDoTrecho(config.indiceTotem);
+  riscoIncompleto = !r.completo;
+  if (r.nivel != risco) {
+    imprimirRisco(r);
+    definirRisco(r.nivel);
+  }
+}
+
+// Comandos do Monitor Serial:
+//   BAIXO, MODERADO, ALTO  forçam o risco por 10 min (para testar as lâmpadas)
+//   AUTO                   volta ao risco calculado
+//   RISCO                  mostra quanto cada regra somou no trecho do totem
+//   PAINEL                 mostra o JSON que a tela recebe
 void lerComandoSerial() {
   if (!Serial.available()) return;
   String comando = Serial.readStringUntil('\n');
@@ -99,16 +134,29 @@ void lerComandoSerial() {
 
   for (int r = BAIXO; r <= ALTO; r++) {
     if (comando == NOMES_RISCO[r]) {
+      riscoDeTeste = true;
+      testeAte = millis() + TESTE_DURA_MS;
+      Serial.println("MODO DE TESTE por 10 min (AUTO volta ao risco calculado).");
       definirRisco((Risco)r);
       return;
     }
+  }
+  if (comando == "AUTO") {
+    riscoDeTeste = false;
+    ultimoCalculoRisco = millis() - CALCULAR_RISCO_A_CADA_MS;  // calcula já
+    Serial.println("Risco calculado.");
+    return;
+  }
+  if (comando == "RISCO") {
+    imprimirRisco(calcularRiscoDoTrecho(config.indiceTotem));
+    return;
   }
   // PAINEL: mostra no Monitor Serial o mesmo JSON que a tela recebe.
   if (comando == "PAINEL") {
     Serial.println(jsonPainel());
     return;
   }
-  Serial.println("Comando desconhecido. Use: BAIXO, MODERADO, ALTO ou PAINEL");
+  Serial.println("Comando desconhecido. Use: BAIXO, MODERADO, ALTO, AUTO, RISCO ou PAINEL");
 }
 
 void configurarPinos() {
@@ -239,6 +287,8 @@ void handleRoot() {
 void handleStatus() {
   String json = "{\"uptime\":" + String(millis() / 1000) +
                 ",\"risco\":\"" + String(NOMES_RISCO[risco]) + "\"" +
+                ",\"incompleto\":" + (riscoIncompleto ? "true" : "false") +
+                ",\"teste\":" + (riscoDeTeste ? "true" : "false") +
                 ",\"agora\":" + String((long long)(horaCerta() ? time(nullptr) : 0)) + "}";
   server.send(200, "application/json", json);
 }
@@ -284,12 +334,19 @@ void setup() {
   server.serveStatic("/", LittleFS, "/");
   server.begin();
   servidorEventos.begin();
+
+  ultimoCalculoRisco = millis() - CALCULAR_RISCO_A_CADA_MS;  // primeiro cálculo já na primeira volta
 }
 
 void loop() {
   alimentarWatchdog();   // "estou vivo": sem isso por 30 s, a placa reinicia
   vigiarWifi();
   vigiarBuscaCondicoes();
+
+  if (millis() - ultimoCalculoRisco >= CALCULAR_RISCO_A_CADA_MS) {
+    ultimoCalculoRisco = millis();
+    atualizarRisco();
+  }
 
   lerBotoes();
   lerComandoSerial();

@@ -39,7 +39,8 @@ function gzipParaEsp32(): Plugin {
 }
 
 // Arquivos que a PLACA lê (não a tela), em data/placa/:
-//   config.json: pontos de coleta do regiao.json (onde buscar tempo, ondas e maré)
+//   config.json: do regiao.json: pontos de coleta (onde buscar tempo, ondas e maré),
+//                fuso, trecho do totem e arrecifes de cada trecho (para o risco)
 //   mare.txt:    marés das tábuas da Marinha, uma por linha: "<hora UTC em s> <altura em cm>"
 // Assim a placa acompanha o regiao.json e as tábuas sem mudar o código dela.
 const COLETA_DIR = resolve(import.meta.dirname, '../coleta-dados')
@@ -56,10 +57,18 @@ function arquivosDaPlaca(): Plugin {
       const { meteorologia, onda, mare } = regiao.pontos_coleta as Record<string, Ponto & Record<string, unknown>>
       const ponto = (p: Ponto) => ({ latitude: p.latitude, longitude: p.longitude })
       const ajuste = (mare.ajuste_open_meteo ?? {}) as { altura_m?: number; atraso_min?: number }
+      const locais = regiao.locais as { nome: string; arrecifes: boolean }[]
+      const totem = locais.findIndex((l) => l.nome === regiao.trecho_do_totem)
+      if (totem < 0) {
+        throw new Error(`"trecho_do_totem" (${regiao.trecho_do_totem}) não existe em "locais" do regiao.json`)
+      }
       const config = {
         meteorologia: ponto(meteorologia),
         onda: ponto(onda),
         mare: { ...ponto(mare), ajuste_m: ajuste.altura_m ?? 0, atraso_min: ajuste.atraso_min ?? 0 },
+        fuso_utc_min: Math.round((regiao.fuso_utc_horas ?? 0) * 60),
+        trecho_do_totem: totem, // posição na lista "locais"
+        arrecifes: locais.map((l) => (l.arrecifes ? 1 : 0)), // na mesma ordem de "locais"
       }
 
       const tabuas = ((mare.tabuas ?? []) as string[]).map(

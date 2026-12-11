@@ -21,6 +21,7 @@
 #include <ArduinoJson.h>
 #include <time.h>
 #include "mare.h"
+#include "risco.h"
 
 const unsigned long ATUALIZAR_A_CADA_MS = 15UL * 60 * 1000;  // dados novos do Open-Meteo
 const unsigned long TENTAR_DE_NOVO_MS   = 60UL * 1000;       // depois de uma falha
@@ -33,11 +34,17 @@ struct Ponto {
   float longitude = 0;
 };
 
+const int MAX_TRECHOS = 16;
+
 struct ConfigPlaca {
   bool ok = false;
   Ponto meteorologia, onda, mare;
   float ajusteMareM = 0;   // Open-Meteo -> referência da tábua
   int atrasoMareMin = 0;
+  int fusoMin = 0;         // fuso do local, em minutos (Recife: -180)
+  int numTrechos = 0;
+  bool arrecifes[MAX_TRECHOS] = {};  // por trecho, na ordem do regiao.json
+  int indiceTotem = 0;     // trecho onde este totem está (as lâmpadas seguem ele)
 };
 
 // ---------------------------------------------------------------
@@ -116,6 +123,12 @@ void carregarConfig() {
   config.mare = lerPonto(doc["mare"]);
   config.ajusteMareM = doc["mare"]["ajuste_m"] | 0.0f;
   config.atrasoMareMin = doc["mare"]["atraso_min"] | 0;
+  config.fusoMin = doc["fuso_utc_min"] | 0;
+  for (JsonVariantConst a : doc["arrecifes"].as<JsonArrayConst>()) {
+    if (config.numTrechos < MAX_TRECHOS) config.arrecifes[config.numTrechos++] = (a | 0) == 1;
+  }
+  config.indiceTotem = doc["trecho_do_totem"] | 0;
+  if (config.indiceTotem >= config.numTrechos) config.indiceTotem = 0;
   config.ok = true;
 }
 
@@ -264,6 +277,34 @@ SituacaoMare mareAgora(bool& daTabua) {
 }
 
 // ---------------------------------------------------------------
+// Risco de cada trecho (a fórmula está em risco.h)
+// ---------------------------------------------------------------
+const long DADOS_VELHOS_APOS_S = 45 * 60;  // igual ao aviso da tela
+
+// O tempo (chuva) com mais de 45 min conta como "sem dados".
+ResultadoRisco calcularRiscoDoTrecho(int trecho) {
+  EntradaRisco e;
+  e.temHora = horaCerta();
+  e.agora = time(nullptr);
+  e.fusoMin = config.fusoMin;
+  e.arrecifes = trecho >= 0 && trecho < config.numTrechos && config.arrecifes[trecho];
+
+  if (e.temHora) {
+    bool daTabua;
+    SituacaoMare m = mareAgora(daTabua);
+    e.temMare = m.ok;
+    e.mareM = m.altura;
+
+    xSemaphoreTake(trava, portMAX_DELAY);
+    Clima c = clima;
+    xSemaphoreGive(trava);
+    e.temTempo = c.atualizado && e.agora - c.atualizado < DADOS_VELHOS_APOS_S;
+    e.codigoTempo = c.codigoTempo;
+  }
+  return calcularRisco(e);
+}
+
+// ---------------------------------------------------------------
 // Resumo no Monitor Serial (para conferir sem abrir a tela)
 // ---------------------------------------------------------------
 void imprimirCondicoes() {
@@ -337,6 +378,16 @@ String jsonPainel() {
 
   JsonDocument doc;
   doc["agora"] = horaCerta() ? time(nullptr) : 0;
+
+  // Risco calculado de cada trecho, na ordem do regiao.json.
+  JsonArray riscos = doc["riscos"].to<JsonArray>();
+  for (int i = 0; i < config.numTrechos; i++) {
+    ResultadoRisco r = calcularRiscoDoTrecho(i);
+    JsonObject j = riscos.add<JsonObject>();
+    j["nivel"] = NOMES_RISCO[r.nivel];
+    j["pontos"] = r.pontos;
+    j["completo"] = r.completo;
+  }
 
   if (c.atualizado) {
     JsonObject j = doc["clima"].to<JsonObject>();

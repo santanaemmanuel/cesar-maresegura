@@ -11,6 +11,7 @@ cesar-maresegura/
 ├── cesar-maresegura.ino   ← código da placa (servidor web, botões, relés)
 ├── condicoes.h            ← placa busca hora, tempo, ondas e maré sozinha
 ├── mare.h                 ← cálculo da maré pela tábua (C++ puro)
+├── risco.h                ← fórmula do risco (C++ puro; todos os pontos ficam no topo)
 ├── vigia.h                ← Wi-Fi que reconecta sozinho e reinício se travar
 ├── partitions.csv         ← divisão da memória da placa (2 MB de programa)
 ├── secrets.example.h      ← modelo das credenciais do Wi-Fi
@@ -29,7 +30,6 @@ cesar-maresegura/
 │       ├── components/    ← cada componente numa pasta: .tsx + .module.css
 │       ├── hooks/         ← leitura da placa, botões, relógio, inatividade
 │       ├── services/      ← API da placa, trechos, formatos, lua, histórico
-│       ├── mocks/         ← o que ainda é demonstração (risco dos outros trechos)
 │       └── styles/        ← cores (tokens.css) e estilos globais
 └── data/                  ← gerado pelo build do frontend (NÃO vai para o git)
 ```
@@ -77,9 +77,40 @@ Também dá para tocar ou clicar direto num trecho do mapa.
 
 **Tela:** o layout se ajusta sozinho ao tamanho e à orientação do monitor (deitado: risco ao lado das condições; em pé: tudo empilhado). Usa só fontes do sistema e desenhos em SVG, sem imagens, para ficar leve na ESP32.
 
-- **Trecho do totem e tempo de volta:** em `frontend/src/config.ts` (`TRECHO_DO_TOTEM` e `VOLTAR_AO_INICIO_APOS_MS`).
+- **Trecho do totem:** o campo `trecho_do_totem` do `coleta-dados/regiao.json`. É o trecho que a tela mostra ao ligar e o que comanda as lâmpadas. O tempo de volta ao trecho do totem está em `frontend/src/config.ts` (`VOLTAR_AO_INICIO_APOS_MS`).
 - **Como os botões chegam na tela:** a placa abre um canal de eventos na **porta 81** (`/eventos`); a tela recebe cada botão na hora. Não precisa instalar nenhuma biblioteca no Arduino IDE.
-- **Risco dos trechos:** o do trecho do totem vem da placa; o dos outros ainda é de demonstração (`frontend/src/mocks/painel.ts`).
+- **Risco dos trechos:** calculado pela placa para todos os trechos (veja **Como o risco é calculado**).
+
+## Como o risco é calculado
+
+A placa soma pontos de cada regra e o total define o nível. A fórmula está em `risco.h`, com todos os números no topo do arquivo. As ondas aparecem na tela, mas não entram na conta.
+
+| Regra | Como funciona | Pontos |
+| --- | --- | --- |
+| **Maré** | Altura agora, na régua da tábua da Marinha. Abaixo de 0,8 m = baixa; de 0,8 a 1,3 m = média; acima de 1,3 m = alta | 0 / 4 / 7 |
+| **Arrecifes** | Só o trecho que tem arrecifes (`arrecifes` no `regiao.json`), e só com maré média ou alta. Com maré baixa os arrecifes formam piscinas protegidas; com a maré cheia a água passa por cima e as aberturas entre eles criam correntes. Para somar sempre, troque `ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA` por `false` no `risco.h` | 4 ou 0 |
+| **Chuva** | Garoa, chuva, pancadas ou trovoada agora (código de tempo do Open-Meteo) | 2 ou 0 |
+| **Lua** | Lua nova ou cheia (4 fases, como no registro do CEMIT: cerca de 3,7 dias para cada lado) | 1 ou 0 |
+| **Horário** | Fora do horário de sol (antes das 6:00 ou depois das 16:30, hora local) | 1 ou 0 |
+
+| Total de pontos | Risco |
+| --- | --- |
+| menos de 4 | BAIXO |
+| de 4 a 6 | MODERADO |
+| 7 ou mais | ALTO |
+
+**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa.
+
+O risco de cada trecho depende do que é *do trecho* (só os arrecifes) e do que é *do momento* (maré, chuva, lua e horário, iguais para todos). As lâmpadas seguem o trecho do totem; o mapa da orla mostra os 8.
+
+Para testar as lâmpadas, no Monitor Serial:
+
+| Comando | O que faz |
+| --- | --- |
+| `BAIXO`, `MODERADO`, `ALTO` | Força o risco por 10 min (a tela mostra "MODO DE TESTE") |
+| `AUTO` | Volta ao risco calculado |
+| `RISCO` | Mostra quanto cada regra somou no trecho do totem |
+| `PAINEL` | Mostra o JSON que a tela recebe |
 
 ## A placa funciona sozinha
 
@@ -176,6 +207,6 @@ A placa não usa o `dados_praias.json`: ela busca os mesmos dados sozinha (veja 
 
 | Mudou...             | Faça                                  |
 | -------------------- | ------------------------------------- |
-| `cesar-maresegura.ino`, `condicoes.h`, `mare.h` ou `vigia.h` | Upload |
+| `cesar-maresegura.ino`, `condicoes.h`, `mare.h`, `risco.h` ou `vigia.h` | Upload |
 | algo em `frontend/`, o `regiao.json`, uma tábua ou o `historico_incidentes.json` | `npm run build` + Upload LittleFS |
 | os dois (ou o `partitions.csv`) | os três passos |

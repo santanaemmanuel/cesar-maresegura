@@ -6,7 +6,9 @@ export type NivelRisco = 'BAIXO' | 'MODERADO' | 'ALTO'
 // Resposta de GET /api/status (veja handleStatus() no .ino)
 export type Status = {
   uptime: number // segundos desde que a placa ligou
-  risco: NivelRisco
+  risco: NivelRisco // risco do trecho do totem (o mesmo que as lâmpadas mostram)
+  incompleto: boolean // faltou algum dado no cálculo: o risco é no mínimo MODERADO
+  teste: boolean // risco forçado pelo Monitor Serial (modo de teste)
   agora: number // hora certa em segundos (UTC); 0 = a placa ainda não sincronizou
 }
 
@@ -14,6 +16,8 @@ export type Status = {
 // Horas em segundos (UTC). Um bloco null = a placa ainda não tem esse dado.
 export type Painel = {
   agora: number
+  // Risco calculado de cada trecho, na mesma ordem do regiao.json.
+  riscos: { nivel: NivelRisco; pontos: number; completo: boolean }[]
   clima: {
     atualizado: number
     temperatura_c: number
