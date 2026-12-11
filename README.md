@@ -2,7 +2,7 @@
 
 Projeto em Arduino para a cadeira de Projetos 1.
 
-Totem **Maré Segura**: uma ESP32 lê os botões, acende as lâmpadas de risco (relés) e serve um painel web com as condições da praia.
+Totem **Maré Segura**: uma ESP32 busca as condições do mar, calcula o risco de banho de cada trecho da orla, acende as lâmpadas de risco (relés), lê os botões e serve um painel web.
 
 ## Estrutura
 
@@ -33,6 +33,12 @@ cesar-maresegura/
 │       └── styles/        ← cores (tokens.css) e estilos globais
 └── data/                  ← gerado pelo build do frontend (NÃO vai para o git)
 ```
+
+Também fazem parte do projeto:
+
+- [Tutorial: como usar o totem](Tutorial%20como%20usar%20o%20totem%20Mar%C3%A9%20Segura.pdf)
+- [Esquema elétrico](Esquema%20eletrico%20-%20Mare%20Segura.pdf)
+- [Fotos do totem](Mar%C3%A9%20Segura/)
 
 ## Primeira vez
 
@@ -75,7 +81,7 @@ O **mapa da orla**, no rodapé, mostra os trechos de norte a sul, cada um na cor
 
 Também dá para tocar ou clicar direto num trecho do mapa.
 
-**Tela:** o layout se ajusta sozinho ao tamanho e à orientação do monitor (deitado: risco ao lado das condições; em pé: tudo empilhado). Usa só fontes do sistema e desenhos em SVG, sem imagens, para ficar leve na ESP32.
+**Tela:** o layout se ajusta sozinho ao tamanho e à orientação do monitor (deitado: risco ao lado das condições; em pé: tudo empilhado). Usa só fontes do sistema e desenhos em SVG; as únicas imagens são o logo e o ícone da aba (menos de 8 KB juntos), para ficar leve na ESP32.
 
 - **Trecho do totem:** o campo `trecho_do_totem` do `coleta-dados/regiao.json`. É o trecho que a tela mostra ao ligar e o que comanda as lâmpadas. O tempo de volta ao trecho do totem está em `frontend/src/config.ts` (`VOLTAR_AO_INICIO_APOS_MS`).
 - **Como os botões chegam na tela:** a placa abre um canal de eventos na **porta 81** (`/eventos`); a tela recebe cada botão na hora. Não precisa instalar nenhuma biblioteca no Arduino IDE.
@@ -99,7 +105,7 @@ A placa soma pontos de cada regra e o total define o nível. A fórmula está em
 | de 4 a 6 | MODERADO |
 | 7 ou mais | ALTO |
 
-**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa.
+**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, sem maré, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa.
 
 O risco de cada trecho depende do que é *do trecho* (só os arrecifes) e do que é *do momento* (maré, chuva, lua e horário, iguais para todos). As lâmpadas seguem o trecho do totem; o mapa da orla mostra os 8.
 
@@ -121,13 +127,14 @@ Depois de gravada, a placa só precisa de energia e de um Wi-Fi com internet. El
 | Hora certa | Internet (NTP) | Sozinha, ao ligar |
 | Tempo, vento, UV e ondas | Open-Meteo | A cada 15 min (1 min se falhar) |
 | Maré | Tábua da Marinha gravada na placa (`/placa/mare.txt`); sem tábua para a data, Open-Meteo ajustado | Calculada na hora |
-| Lua | Calculada pela tela a partir da hora | — |
+| Lua | Calculada a partir da hora, pela tela (desenho) e pela placa (risco) | Na hora |
+| Risco dos 8 trechos | Calculado pela placa (`risco.h`) | A cada 10 s no trecho do totem |
 | Histórico de incidentes | `coleta-dados/historico_incidentes.json`, que vai junto no site | Quando alguém roda a coleta e grava de novo |
 
 A tela lê tudo da placa:
 
-- `GET /api/status`: risco do trecho do totem e hora (a cada segundo).
-- `GET /api/painel`: tempo, ondas e maré (a cada minuto).
+- `GET /api/status`: risco do trecho do totem (e se está incompleto ou em modo de teste) e hora (a cada segundo).
+- `GET /api/painel`: tempo, ondas, maré e o risco de todos os trechos (a cada minuto).
 
 Para conferir sem abrir a tela, digite `PAINEL` no Serial Monitor: aparece o mesmo JSON que a tela recebe. A cada atualização, a placa também escreve um resumo (`Tempo: ...`, `Ondas: ...`, `Mare: ...`).
 
@@ -140,7 +147,6 @@ Onde buscar o tempo, as ondas e a maré vem do `coleta-dados/regiao.json`: o `np
 A placa foi feita para ficar dias ligada sem ninguém mexer.
 
 **Conexão segura:** a placa confere o certificado do Open-Meteo com a lista de autoridades que já vem nela. Se alguém na rede se passar pelo site, ela recusa a resposta: os dados param de atualizar e a tela avisa, em vez de mostrar um mar mais calmo do que o real.
-
 
 | Situação | O que acontece |
 | --- | --- |
