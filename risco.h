@@ -33,13 +33,10 @@ constexpr float MARE_MEDIA_ATE_M = 1.3f;  // de 0,8 até 1,3: PONTOS_MARE_MEDIA;
 constexpr int PONTOS_MARE_MEDIA = 4;
 constexpr int PONTOS_MARE_ALTA = 7;
 
-// --- Arrecifes ---
-// Com ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA = true, só somam a partir de
-// MARE_BAIXA_ATE_M: com a maré baixa os arrecifes formam piscinas protegidas;
-// com a maré cheia a água passa por cima e as aberturas entre eles criam
-// correntes. Com false, somam sempre (a regra original do grupo).
-constexpr int PONTOS_ARRECIFES = 4;
-constexpr bool ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA = true;
+// --- Mar aberto ---
+// Trecho SEM arrecifes soma pontos, em qualquer maré: não tem a barreira
+// natural. Trecho com arrecifes soma 0.
+constexpr int PONTOS_MAR_ABERTO = 4;
 
 // --- Chuva (código de tempo do Open-Meteo: garoa, chuva, pancadas, trovoada) ---
 constexpr int PONTOS_CHUVA = 2;
@@ -70,7 +67,7 @@ struct EntradaRisco {
 // Quanto cada regra somou.
 struct PontosRisco {
   int mare = 0;
-  int arrecifes = 0;
+  int marAberto = 0;
   int chuva = 0;
   int lua = 0;
   int horario = 0;
@@ -118,15 +115,15 @@ inline ResultadoRisco calcularRisco(const EntradaRisco& e) {
 
   if (e.temMare) {
     p.mare = e.mareM < MARE_BAIXA_ATE_M ? 0 : e.mareM <= MARE_MEDIA_ATE_M ? PONTOS_MARE_MEDIA : PONTOS_MARE_ALTA;
-    if (e.arrecifes && (!ARRECIFES_SO_COM_MARE_MEDIA_OU_ALTA || e.mareM >= MARE_BAIXA_ATE_M)) p.arrecifes = PONTOS_ARRECIFES;
   }
+  if (!e.arrecifes) p.marAberto = PONTOS_MAR_ABERTO;
   if (e.temTempo && choveNoCodigo(e.codigoTempo)) p.chuva = PONTOS_CHUVA;
   if (e.temHora) {
     if (luaNovaOuCheia(e.agora)) p.lua = PONTOS_LUA;
     if (foraDoHorarioDeSol(e.agora, e.fusoMin)) p.horario = PONTOS_FORA_DO_SOL;
   }
 
-  r.pontos = p.mare + p.arrecifes + p.chuva + p.lua + p.horario;
+  r.pontos = p.mare + p.marAberto + p.chuva + p.lua + p.horario;
   r.nivel = r.pontos >= A_PARTIR_DE_ALTO ? ALTO : r.pontos >= A_PARTIR_DE_MODERADO ? MODERADO : BAIXO;
 
   // Sem algum dos dados, a conta pode estar subestimada: nunca passa de MODERADO para baixo.
