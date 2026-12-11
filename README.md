@@ -105,7 +105,7 @@ A placa soma pontos de cada regra e o total define o nível. A fórmula está em
 | de 4 a 6 | MODERADO |
 | 7 ou mais | ALTO |
 
-**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, sem maré, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa.
+**BAIXO não quer dizer mar seguro.** Se faltar algum dado (a placa ainda sem hora certa, sem maré, ou o tempo com mais de 45 min sem atualizar), o risco nunca fica abaixo de MODERADO e a tela avisa. Sem o dado do tempo, a conta assume que está chovendo (+2), para o risco nunca baixar só porque a internet caiu.
 
 O risco de cada trecho depende do que é *do trecho* (só ter ou não arrecifes) e do que é *do momento* (maré, chuva, lua e horário, iguais para todos). As lâmpadas seguem o trecho do totem; o mapa da orla mostra os 8.
 
@@ -150,7 +150,7 @@ A placa foi feita para ficar dias ligada sem ninguém mexer.
 
 | Situação | O que acontece |
 | --- | --- |
-| Liga sem Wi-Fi (ou com nome/senha errados) | Espera 20 s e segue: botões e lâmpadas funcionam, e ela continua tentando conectar sozinha |
+| Liga sem Wi-Fi (ou com nome/senha errados) | Espera 20 s e segue: as lâmpadas funcionam e ela continua tentando conectar sozinha. Os botões só mudam a tela quando há rede, porque chegam por ela |
 | O Wi-Fi cai | Tenta reconectar a cada 30 s; depois de 10 min sem rede, reinicia |
 | O programa trava | O watchdog reinicia a placa em 30 s |
 | A busca de tempo e ondas para | Reinicia depois de 25 min |

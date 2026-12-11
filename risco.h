@@ -13,7 +13,8 @@
 // ajustar a fórmula, mude só esses valores.
 //
 // BAIXO nunca quer dizer "mar seguro". E se faltar algum dado (sem hora
-// certa, ou tempo velho), o resultado nunca fica abaixo de MODERADO.
+// certa, ou tempo velho), o resultado nunca fica abaixo de MODERADO, e
+// sem o tempo a conta assume que está chovendo.
 #pragma once
 
 #include <cmath>
@@ -117,7 +118,8 @@ inline ResultadoRisco calcularRisco(const EntradaRisco& e) {
     p.mare = e.mareM < MARE_BAIXA_ATE_M ? 0 : e.mareM <= MARE_MEDIA_ATE_M ? PONTOS_MARE_MEDIA : PONTOS_MARE_ALTA;
   }
   if (!e.arrecifes) p.marAberto = PONTOS_MAR_ABERTO;
-  if (e.temTempo && choveNoCodigo(e.codigoTempo)) p.chuva = PONTOS_CHUVA;
+  // Sem dado do tempo, conta como chuva: o risco nunca baixa só porque a internet caiu.
+  if (!e.temTempo || choveNoCodigo(e.codigoTempo)) p.chuva = PONTOS_CHUVA;
   if (e.temHora) {
     if (luaNovaOuCheia(e.agora)) p.lua = PONTOS_LUA;
     if (foraDoHorarioDeSol(e.agora, e.fusoMin)) p.horario = PONTOS_FORA_DO_SOL;
